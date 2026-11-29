@@ -196,7 +196,7 @@ Agent behavior) and the place its fix names (`fixSurface`), then its
 `concentration` sentences, before its counts. The family is the friction's
 cause, not where to act. `agentNote` says what the agent did beside a
 product or setup fix: report it after the fix, never as the action. When
-`fixIn` is `agent_behavior`, the evidence points to the agent's behavior, not to the product or setup: read the
+`fixIn` is `agent_behavior`, the reviews found the problem in what the agent did and named no product or setup change. Never say the product is not at fault. To help the team decide, read the
 friction's rate by agent, and compare that agent's pass rate and cost with
 `analyze_results`, mode `compare_treatments`, or the experiment's Matrix.
 State concentration as counts, never as a cause.
