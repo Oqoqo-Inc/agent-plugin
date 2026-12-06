@@ -163,8 +163,9 @@ the thing it points at.
    If you can run commands, declare the file (name, exact size, and SHA-256),
    send it with `curl -X PUT` to the returned transfer target, then call
    `complete_upload`. Otherwise, give the user the returned `uploadUrl` and
-   poll `get_upload` until it completes. A public GitHub repository also works
-   through `author_resource`; private repositories do not.
+   poll `get_upload` until it completes. A GitHub repository also works
+   through `author_resource`: any public one, and a private one from a GitHub
+   account the organization connected in the dashboard.
 3. The tools, which are the MCP server, the CLI, the SDK and any skill. Upload
    a local skill the same way with kind `skill`. Declare
    every credential by name. For a remote MCP server, use `auth: "oauth"` for

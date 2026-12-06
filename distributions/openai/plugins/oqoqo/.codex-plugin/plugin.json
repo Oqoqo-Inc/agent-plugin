@@ -1,6 +1,6 @@
 {
   "name": "oqoqo",
-  "version": "1.3.20",
+  "version": "1.3.21",
   "description": "Operate and analyze Oqoqo projects and eval experiments from your agent.",
   "author": {
     "name": "Oqoqo",
@@ -98,7 +98,7 @@
         }
       },
       "publication": {
-        "release_notes": "Version 1.3.20: the results skill describes an Agent behavior friction as a problem the reviews found in what the agent did, with no product or setup change named, and never says the product is not at fault. The tool descriptions and the authenticated Oqoqo product MCP are otherwise the same as in 1.3.19. Credentials stay outside the package in the secure review form."
+        "release_notes": "Version 1.3.21: the authoring skill imports skills and Files from private GitHub repositories the Oqoqo GitHub app can read in accounts the organization connected, and the Oqoqo product MCP adds GitHub triggers. The tool descriptions and the authenticated Oqoqo product MCP are otherwise the same as in 1.3.20. Credentials stay outside the package in the secure review form."
       }
     }
   }
