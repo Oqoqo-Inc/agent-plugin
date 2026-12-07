@@ -40,6 +40,11 @@ Every launch spends runs. The count is tasks multiplied by treatments,
 multiplied by agents, multiplied by trials. Say that number before you launch,
 and launch with at least two trials.
 
+Check that every task can pass on at least one of its treatments. A task that
+needs a skill or a tool that none of its treatments carries fails every run,
+so it spends runs and shows no difference. Leave that task out, or add a
+treatment that carries what it needs.
+
 To run a finished experiment again as it is, call `rerun_experiment` with its
 `experiment_id` and a `launch_attempt_id` you keep. Choose the latest task
 versions or the experiment's own with `version_mode`. To change something

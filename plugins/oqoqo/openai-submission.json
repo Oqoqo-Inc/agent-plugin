@@ -10,7 +10,7 @@
     "Show the Oqoqo project context for this request.",
     "List the latest experiments in this Oqoqo project and summarize their status."
   ],
-  "releaseNotes": "Version 1.3.21: the authoring skill imports skills and Files from private GitHub repositories the Oqoqo GitHub app can read in accounts the organization connected, and the Oqoqo product MCP adds GitHub triggers. The tool descriptions and the authenticated Oqoqo product MCP are otherwise the same as in 1.3.20. Credentials stay outside the package in the secure review form.",
+  "releaseNotes": "Version 1.3.22: the tasks skill applies to every task you create or change, attaches input data as a File instead of pasting it into the prompt, and keeps only criteria that can fail. The results skill checks that every task can pass on at least one treatment before a launch, and the authoring skill pins a change that is not merged yet to its full commit SHA. The tool descriptions and the authenticated Oqoqo product MCP are the same as in 1.3.21. Credentials stay outside the package in the secure review form.",
   "positiveTestCases": [
     {
       "name": "Read identity",

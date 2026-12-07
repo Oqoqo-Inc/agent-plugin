@@ -1,6 +1,6 @@
 ---
 name: product-eval-tasks
-description: Turn a product's own documentation into a batch of agent eval tasks with fair rubrics. Use when someone points at a product's docs, README, or skills repo and wants tasks that measure whether an agent can actually use that product. Also use when reviewing or fixing an existing rubric.
+description: Turn a product's own documentation into a batch of agent eval tasks with fair rubrics. Use when someone points at a product's docs, README, or skills repo and wants tasks that measure whether an agent can actually use that product. Also use when reviewing or fixing an existing rubric, and before you create or change any task, including one task for a single change such as a pull request.
 ---
 
 # Build eval tasks from a product's docs
@@ -145,8 +145,10 @@ broken.
 ## Build each task so that a difference can show
 
 Every task is run at least twice. One run uses a plain agent. The other run uses
-an agent that has the product's skill or tools. Build the task so that if those
-two agents work differently, you can see it in the results.
+an agent that has the product's skill or tools. When you measure a change, such
+as a new version of a skill, the plain run can instead use the tools as they
+are now, and the other run uses the new version. Build the task so that if
+those two agents work differently, you can see it in the results.
 
 This is not a reason to remove a task. A task that both agents do well still
 tells you something. It tells you that agents already handle that part of the
@@ -222,6 +224,12 @@ punishes an agent for checking its own work will quietly favour agents that do
 nothing, e.g., failing a run for printing a value that is public rather than
 secret. Read each criterion and ask which behaviour it rewards.
 
+Every criterion has to be able to fail. For each one, name a realistic wrong
+answer that fails it, and drop the criterion if you can't. A criterion that
+nothing in the run could break passes every run, e.g., that no record was
+changed when the task gives the agent no records to change. So does a
+criterion that passes whichever conclusion the answer reaches.
+
 ## Write it in the form the runner accepts
 
 An eval only exists if the platform can run it. A task is instructions plus a
@@ -274,6 +282,12 @@ Anything the agent needs at the start has to be a file attached to the task or
 something installed on the machine. If a task needs a service running, that is
 a machine with that service on it. Say plainly what each task needs, and do not
 invent a fixture the runner has no way to produce.
+
+Do not paste input data into the prompt, e.g., a ledger as a block of JSON. A
+real user points the agent at a file, so a pasted copy measures a different
+job. Attach a project File that already holds what the task needs. If no File
+does, upload a new one the way the `product-eval-authoring` skill describes,
+and attach it. Refer to the file in the prompt by its path.
 
 ## Before you hand it over
 

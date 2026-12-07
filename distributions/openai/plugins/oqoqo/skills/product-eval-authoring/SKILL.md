@@ -184,6 +184,12 @@ the thing it points at.
    itself. Never start the path with `/` or `~`. Refer to the same relative
    path in the instructions, e.g., `helpdesk-web/`.
 
+To measure a change that is not merged yet, such as a pull request, pin every
+GitHub source and package to the change's full commit SHA, never to its
+branch. A branch moves with each push and is deleted after the merge. If the
+project already has a File, a skill or a tool pinned to that SHA, reuse it
+instead of creating another.
+
 `bulk_author_resources` takes at most 20 operations and stops at the first
 failure. Write each dependency stage in batches of 20 or fewer. Finish steps 1
 to 3 and read their IDs before writing steps 4 and 5.
