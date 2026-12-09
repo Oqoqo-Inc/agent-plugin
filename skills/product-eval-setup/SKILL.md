@@ -49,6 +49,7 @@ of three ways. Work out which one applies before you create the tool.
 
    Where a command, URL, or argument needs the value, write `${THE_NAME}`.
    Install commands can't use Variables.
+
 3. The tool needs no credential. That is normal for a skill. For anything that
    reaches the product, check before you decide it, because a tool that appears
    to need nothing is often getting a credential some other way.
@@ -153,7 +154,6 @@ are present and where they were found. It costs a single run and tells you
 whether the tools actually reached the agent, which is otherwise invisible
 until a whole matrix comes back wrong.
 
-
 ## Decide what a development version can test
 
 A development package carries only the code that runs in the experiment
@@ -177,7 +177,6 @@ package that cannot show it.
 Development packages are available only to organizations with the rollout.
 When an upload or launch says they are not available for the organization,
 tell the user rather than retrying.
-
 
 ## Test a local MCP change as a development version
 
@@ -275,10 +274,13 @@ checkout, create `oqoqo.cli.json` with an explicit `files` list and `definition`
 {
   "files": ["dist", "package.json", "package-lock.json"],
   "definition": {
-    "install": {"manager": "custom", "command": "npm ci --omit=dev && npm install -g ."},
+    "install": {
+      "manager": "custom",
+      "command": "npm ci --omit=dev && npm install -g ."
+    },
     "commands": ["my-cli"],
     "postInstall": [],
-    "variables": [{"name": "PRODUCT_API_KEY", "required": true}]
+    "variables": [{ "name": "PRODUCT_API_KEY", "required": true }]
   }
 }
 ```
@@ -304,7 +306,6 @@ installation and behavior. Official versions and existing treatments stay
 unchanged. Use friction evidence to fix the checkout and upload the next
 development revision.
 
-
 ## Test a local SDK change as a development version
 
 Use the same package loop for SDKs. Create `oqoqo.sdk.json` with an explicit
@@ -323,7 +324,7 @@ retry use the same upload session. Never send archive bytes or credentials as
 MCP arguments. Keep the original published base for the next revision.
 
 Select the returned SDK version in a treatment. Run an experiment that imports
-and calls the SDK, follow its Evals and Insights, fix the demonstrated friction,
+and calls the SDK, follow its Evals and Frictions, fix the demonstrated friction,
 and upload the next development revision. Preserve the task, Machine, agents,
 other tools and rubric for the rerun. The Machine supplies language/build tools;
 the package install command supplies library dependencies. Uploading does not

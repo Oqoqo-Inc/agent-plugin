@@ -10,7 +10,7 @@ rest on two runs, and a treatment can look better without the agent ever using
 it. This skill covers the run from launch to a conclusion you can defend.
 
 If a term such as pass rate, lift or trial is unclear, read
-`https://docs.oqoqo.ai/evaluation/results`. For when Evals and Insights
+`https://docs.oqoqo.ai/evaluation/results`. For when Evals and Frictions
 results are final, read `https://docs.oqoqo.ai/evaluation/evals#pending-verdicts`
 and `https://docs.oqoqo.ai/evaluation/insights#pending-frictions`.
 
@@ -118,17 +118,17 @@ send `list_runs` in parallel with a waiting status call. `list_runs` returns
 first, so it can show a run as still running while the status call, which
 returns later, shows the experiment finished.
 
-A finished experiment can still have results on the way. Evals and Insights
+A finished experiment can still have results on the way. Evals and Frictions
 read each run after it ends, so verdicts and frictions arrive later.
 
-- `get_evals_results` and `get_insights_results` read one attempt. Leave out
+- `get_evals_results` and `get_friction_results` read one attempt. Leave out
   its ID to read the latest attempt. Send the ID that the result names when
   you page on with a cursor or an offset. Send `wait_ms` to wait in the call
   while the attempt is still running. A row with status `queued` or `running`
   has no result yet. `completed` is final. `skipped` or `failed` means that
   attempt gives the run no result.
 - `analyze_results` counts `pendingRuns`. A pass rate with pending runs is not
-  final. An empty list of frictions is final only when Insights has no pending
+  final. An empty list of frictions is final only when Frictions has no pending
   runs.
 
 Say what is still pending in every report. Do not wait in a loop for results
@@ -139,17 +139,17 @@ that nobody asked you to wait for.
 Start from the question, not from the tool list. Each read below names the
 next one to go to when you need more detail.
 
-| Question | Start with | Go deeper with |
-|---|---|---|
-| What did the experiment show? | `analyze_results`, mode `summarize_scope` | `analyze_results`, mode `compare_treatments`, then `list_frictions` |
-| Which treatment did better, or why did one do worse? | `analyze_results`, mode `compare_treatments` | `list_runs` filtered to one treatment, then `list_frictions` with its `treatment_id` |
-| Did a fix work? | A new experiment from `get_experiment_plan`, with the fixed tool in its treatment | `analyze_results`, mode `compare_treatments`, on both experiments |
-| Why did this run pass or fail? | `get_evals_results` for its verdict and `outcomeExplanation` | `analyze_results`, mode `get_run_evidence`, then `get_run_trajectory` around the steps it cites |
-| Did the agent use the tool? | `get_run_profile`, or `treatmentUse` in `list_runs` | `get_run_trajectory` from the first step that used it |
-| Where do agents get stuck? | `list_frictions`, ranked by runs the agent never got past; `fix_in` narrows to where the team can fix it | `get_friction` for one friction, then `list_runs` with its `friction_id` |
-| What failed the same way? | `analyze_results`, mode `find_failure_patterns` or `find_similar_failures` | `analyze_results`, mode `get_run_evidence`, for each run it names |
-| How many, how much, or how often? | `query_data`, after `inspect_data_model` | a narrower filter or another `groupBy` |
-| What did the agent leave behind? | `get_run_output`, part `manifest` | the diff or one file |
+| Question                                             | Start with                                                                                               | Go deeper with                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| What did the experiment show?                        | `analyze_results`, mode `summarize_scope`                                                                | `analyze_results`, mode `compare_treatments`, then `list_frictions`                             |
+| Which treatment did better, or why did one do worse? | `analyze_results`, mode `compare_treatments`                                                             | `list_runs` filtered to one treatment, then `list_frictions` with its `treatment_id`            |
+| Did a fix work?                                      | A new experiment from `get_experiment_plan`, with the fixed tool in its treatment                        | `analyze_results`, mode `compare_treatments`, on both experiments                               |
+| Why did this run pass or fail?                       | `get_evals_results` for its verdict and `outcomeExplanation`                                             | `analyze_results`, mode `get_run_evidence`, then `get_run_trajectory` around the steps it cites |
+| Did the agent use the tool?                          | `get_run_profile`, or `treatmentUse` in `list_runs`                                                      | `get_run_trajectory` from the first step that used it                                           |
+| Where do agents get stuck?                           | `list_frictions`, ranked by runs the agent never got past; `fix_in` narrows to where the team can fix it | `get_friction` for one friction, then `list_runs` with its `friction_id`                        |
+| What failed the same way?                            | `analyze_results`, mode `find_failure_patterns` or `find_similar_failures`                               | `analyze_results`, mode `get_run_evidence`, for each run it names                               |
+| How many, how much, or how often?                    | `query_data`, after `inspect_data_model`                                                                 | a narrower filter or another `groupBy`                                                          |
+| What did the agent leave behind?                     | `get_run_output`, part `manifest`                                                                        | the diff or one file                                                                            |
 
 Answer what an experiment showed from the pass rates against the baseline.
 Each treatment's pass rate on the same tasks, next to the baseline's, is the
@@ -249,7 +249,6 @@ public IDs of the experiment, the runs and the trials you cite, and the step
 ordinals of the steps you quote. Say what is still pending, what was too small
 to decide, and what you would read next.
 
-
 ## Fix a tool and check the next development version
 
 When asked to improve an MCP, CLI or SDK from frictions, read `get_friction` and the cited
@@ -270,7 +269,7 @@ that treatment, preflight, state the run count, then launch within the user's
 authorization. Keep the source experiment and development version IDs in the
 handoff.
 
-Follow the new experiment through runs, Evals, and Insights. Compare the new
+Follow the new experiment through runs, Evals, and Frictions. Compare the new
 results with the source, cite the new evidence, and report remaining frictions.
 Repeat with the next development revision when authorized. Uploading alone is
 not evidence that the fix works, and this workflow does not publish the package
