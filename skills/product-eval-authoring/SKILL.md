@@ -206,12 +206,12 @@ read it again and retry with the same ID. Send `updatedAt` from
 `inspect_catalog` with projection `full` as `expectedUpdatedAt`. A Task update
 also needs its current `version` and `versionId`.
 
-Editing a tool mints a new version ID, and a treatment keeps pointing at the
-old one. So any change to a skill, MCP server, CLI or SDK after the treatments
-exist means updating every treatment that carries it. Call `manage_resource`
-with action `update_members_to_current` on each such treatment to move it to
-the current version of every tool it carries. Get the credential declarations
-right in step 3 and you avoid the round trip.
+Editing a tool mints a new version ID. A treatment follows the latest version
+of each tool it carries, so a change to a skill, MCP server, CLI or SDK reaches
+every treatment that carries it with no further call. Only a selection the
+treatment lists in `fixedVersionIds` stays on its version. To make every
+selection of a treatment follow again, call `manage_resource` with action
+`update_members_to_current`.
 
 ## Hand it over
 
