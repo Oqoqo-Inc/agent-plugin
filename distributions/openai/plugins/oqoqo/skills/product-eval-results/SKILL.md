@@ -272,5 +272,4 @@ handoff.
 Follow the new experiment through runs, Evals, and Frictions. Compare the new
 results with the source, cite the new evidence, and report remaining frictions.
 Repeat with the next development revision when authorized. Uploading alone is
-not evidence that the fix works, and this workflow does not publish the package
-or mark it official.
+not evidence that the fix works, and this workflow does not publish the package.

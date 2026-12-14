@@ -251,8 +251,8 @@ oqoqo mcp push . --project-id <project-id> --target <mcp-id> \
 Keep the original base ID when iterating v1.1 to v1.2. Use the current checkout,
 including earlier fixes, and pass the previous receipt's `updatedAt` (or
 re-read it from the full catalog projection) before each push. An upload
-creates an immutable development version. It leaves the official version and
-existing treatments unchanged. Use the receipt's version ID to create the new
+creates an immutable development version. It leaves existing treatments
+unchanged. Use the receipt's version ID to create the new
 treatment. Upload success verifies the package, not dependency installation or
 MCP startup; prove those with a small experiment.
 
@@ -302,8 +302,7 @@ base when iterating. MCP `create_upload` accepts the same `kind: "cli"`,
 `definition`; transfer/complete/recovery are identical to the MCP package flow.
 
 Select the returned CLI version in a treatment and run an experiment to verify
-installation and behavior. Official versions and existing treatments stay
-unchanged. Use friction evidence to fix the checkout and upload the next
+installation and behavior. Existing treatments stay unchanged. Use friction evidence to fix the checkout and upload the next
 development revision.
 
 ## Test a local SDK change as a development version
@@ -328,4 +327,4 @@ and calls the SDK, follow its Evals and Frictions, fix the demonstrated friction
 and upload the next development revision. Preserve the task, Machine, agents,
 other tools and rubric for the rerun. The Machine supplies language/build tools;
 the package install command supplies library dependencies. Uploading does not
-mark the version official or update existing treatments.
+update existing treatments.
