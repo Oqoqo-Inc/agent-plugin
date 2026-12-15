@@ -198,8 +198,8 @@ every row.
 which is normally the baseline. Read these before you call a difference real.
 
 - **Count the runs behind every rate.** A failure rate counts only runs with
-  a verdict. Runs whose Evals failed, runs the environment blocked,
-  inconclusive runs and pending runs stay out. Report those counts too. With
+  a verdict. Runs whose Evals failed, blocked runs, inconclusive runs and
+  pending runs stay out. Report those counts too. With
   two trials of a task, one run moves that task's rate by 50 points.
 - **Check that the tool was used.** `treatmentUse.useRate` says how often the
   agent used the treatment, counted over runs where use can be decided. A
@@ -238,9 +238,11 @@ Fix the rubric on the task, check the change with `preview_evals`, then run
 Evals again with `trigger_evals`. That grades the same recorded work again,
 and no new runs are needed.
 
-A run that the environment blocked, or that failed before the agent answered,
-says nothing about the agent. For a custom agent, `agentError` says where it
-stopped.
+A blocked run (`infra_blocked`) says nothing about the agent: the machine, the
+model provider, or a setup step stopped it, or the agent did no work.
+`blockedReason` gives the cause. For a custom agent, `agentError` says where it
+stopped. A run with `stoppedEarly` still counts: the agent ended early itself,
+for example at its time limit, and Evals grade what it did.
 
 ## Write the report
 
