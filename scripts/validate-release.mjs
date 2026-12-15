@@ -148,8 +148,7 @@ export async function validateRelease(rootPath) {
     "Claude version drifted",
   );
 
-  // Each installed copy names itself to the server, except the package that
-  // OpenAI reviews.
+  // Only the portable and Claude packages send the plugin version header.
   const headers = {
     "X-Oqoqo-Plugin": `${PLUGIN_NAME}@${MARKETPLACE_NAME}/${portableManifest.version}`,
   };
