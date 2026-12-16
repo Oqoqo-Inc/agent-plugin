@@ -12,6 +12,7 @@ export const SKILL_NAMES = [
   "product-eval-results",
   "product-eval-setup",
   "product-eval-tasks",
+  "visualize-results",
 ];
 const SKILL_FIELDS = new Set([
   "name",
@@ -44,6 +45,7 @@ const REQUIRED_FILES = [
   "plugins/oqoqo/plugin.json",
   "README.md",
   "scripts/validate-release.mjs",
+  ...SKILL_ROOTS.map((root) => `${root}/visualize-results/scripts/check.py`),
   ...SKILL_NAMES.flatMap((skillName) =>
     SKILL_ROOTS.map((skillRoot) => `${skillRoot}/${skillName}/SKILL.md`),
   ),
