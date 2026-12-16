@@ -7,7 +7,9 @@ description: Use when a visual reveals a pattern, distribution, comparison acros
 
 Lead with one sentence that stands alone. Honor the requested format. When a
 sentence or small table answers the question, stop there. Otherwise show one
-compact visual that makes the important difference easier to see.
+compact visual that makes the important difference easier to see. Never show
+the same values as both a table and a chart: choose the one that answers
+faster.
 
 Give each line one job. The reply answers the question and names the key
 exception. The title names the measure or quantifies the change. The chart
@@ -28,7 +30,8 @@ and the next useful step without guessing the cause.
 
 Keep the source's metrics and scope. Label sample data, estimates and derived
 values. Distinguish missing data from zero. Never invent observations.
-Include a source link in the answer when available.
+When a source link is available, link its name inside the sentence that uses
+it. Do not print the URL or give the link its own line.
 
 ## Use the host design system
 
@@ -36,6 +39,9 @@ Prefer a small, self-contained HTML document for a visual. Preserve requested
 formats and existing images. Use the host's defaults for ordinary markup.
 Do not style the page, set fonts, fix widths, add a theme or card, or repeat
 the viewer's actions. Use the available width and let long labels wrap.
+Give every `svg` a `viewBox` so it can fit a phone. Name the file in the
+reader's words, such as `pass-rate-by-agent.html`: the viewer shows the name
+as the title, so do not repeat it in the `h1`.
 
 1. Use a short, sentence-case `h1` inside `header`.
    Group it with a `small` line for scope or sample size in one `div`.
@@ -48,7 +54,9 @@ the viewer's actions. Use the available width and let long labels wrap.
 3. Prefer a native `table` for aligned comparisons. Use one row per item.
    Keep labels, bars, primary values and counts in separate columns. Use
    labeled `progress` on a common zero-based scale for bars. Let the labels
-   and units speak for themselves. Skip redundant column headings. Example
+   and units speak for themselves. For a row with no data, leave the bar cell
+   empty and say why in the value cell ("Not graded"), never an empty bar,
+   which reads as zero. Skip redundant column headings. Example
    row (replace all data, use `color:var(--chart-3, GrayText)` on reference
    bars to distinguish them):
 
