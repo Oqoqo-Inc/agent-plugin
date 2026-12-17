@@ -22,13 +22,14 @@ claude plugin marketplace add Oqoqo-Inc/agent-plugin \
 claude plugin install oqoqo@oqoqo --scope user
 ```
 
-## Cursor Agent
+## Grok Build / Cursor
 
 ```bash
-cursor-agent plugin marketplace add https://github.com/Oqoqo-Inc/agent-plugin.git
+grok plugin marketplace add Oqoqo-Inc/agent-plugin
+grok plugin install oqoqo@agent-plugin --trust
 ```
 
-Then start `cursor-agent`, enter `/plugin`, and install `oqoqo` from the `oqoqo` marketplace.
+Then start `grok`, open `/mcps`, select `oqoqo`, and press `i` to sign in.
 
 ## GitHub Copilot CLI
 

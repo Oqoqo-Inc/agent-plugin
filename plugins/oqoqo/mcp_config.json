@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "oqoqo": {
+      "serverUrl": "https://mcp.oqoqo.ai/mcp",
+      "headers": {
+        "X-Oqoqo-Plugin": "oqoqo@oqoqo/1.3.35"
+      }
+    }
+  }
+}

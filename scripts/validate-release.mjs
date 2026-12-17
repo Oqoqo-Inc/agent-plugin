@@ -41,9 +41,11 @@ const REQUIRED_FILES = [
   "distributions/openai/plugins/oqoqo/.mcp.json",
   "distributions/openai/plugins/oqoqo/assets/oqoqo-logo.png",
   "LICENSE",
+  "plugins/oqoqo/.antigravity-plugin/plugin.json",
   "plugins/oqoqo/README.md",
   "plugins/oqoqo/assets/oqoqo-logo.png",
   "plugins/oqoqo/mcp.json",
+  "plugins/oqoqo/mcp_config.json",
   "plugins/oqoqo/openai-submission.json",
   "plugins/oqoqo/plugin.json",
   "README.md",
@@ -119,6 +121,9 @@ export async function validateRelease(rootPath) {
       "distributions/openai/plugins/oqoqo/.codex-plugin/plugin.json",
     ),
   );
+  const antigravityManifest = await json(
+    resolve(root, "plugins/oqoqo/.antigravity-plugin/plugin.json"),
+  );
   const claudeManifest = await json(
     resolve(
       root,
@@ -128,6 +133,7 @@ export async function validateRelease(rootPath) {
   for (const [label, manifest] of [
     ["portable", portableManifest],
     ["OpenAI", openAiManifest],
+    ["Antigravity", antigravityManifest],
     ["Claude", claudeManifest],
   ]) {
     assert.equal(manifest.name, PLUGIN_NAME, `${label} manifest name drifted`);
@@ -148,12 +154,17 @@ export async function validateRelease(rootPath) {
     "OpenAI version drifted",
   );
   assert.equal(
+    antigravityManifest.version,
+    portableManifest.version,
+    "Antigravity version drifted",
+  );
+  assert.equal(
     claudeManifest.version,
     portableManifest.version,
     "Claude version drifted",
   );
 
-  // Only the portable and Claude packages send the plugin version header.
+  // Every package except OpenAI's sends the plugin version header.
   const headers = {
     "X-Oqoqo-Plugin": `${PLUGIN_NAME}@${MARKETPLACE_NAME}/${portableManifest.version}`,
   };
@@ -170,6 +181,11 @@ export async function validateRelease(rootPath) {
     resolve(root, "distributions/claude-code/plugins/oqoqo/.mcp.json"),
     { type: "http", url: PRODUCTION_MCP_URL, headers },
   );
+
+  await validateMcp(resolve(root, "plugins/oqoqo/mcp_config.json"), {
+    serverUrl: PRODUCTION_MCP_URL,
+    headers,
+  });
 
   await validateOpenAiMarketplace(root);
   await validateClaudeMarketplace(root, portableManifest.version);
