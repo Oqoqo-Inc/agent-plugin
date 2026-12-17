@@ -36,7 +36,7 @@ const REQUIRED_FILES = [
   "distributions/claude-code/plugins/oqoqo/.claude-plugin/plugin.json",
   "distributions/claude-code/plugins/oqoqo/.mcp.json",
   "distributions/claude-code/plugins/oqoqo/README.md",
-  "distributions/claude-code/plugins/oqoqo/assets/oqoqo-logo.png",
+  "distributions/claude-code/plugins/oqoqo/.claude-plugin/icon.png",
   "distributions/openai/plugins/oqoqo/.codex-plugin/plugin.json",
   "distributions/openai/plugins/oqoqo/.mcp.json",
   "distributions/openai/plugins/oqoqo/assets/oqoqo-logo.png",
@@ -50,7 +50,6 @@ const REQUIRED_FILES = [
   "plugins/oqoqo/plugin.json",
   "README.md",
   "scripts/validate-release.mjs",
-  ...SKILL_ROOTS.map((root) => `${root}/visualize-results/scripts/check.py`),
   ...SKILL_NAMES.flatMap((skillName) =>
     SKILL_ROOTS.map((skillRoot) => `${skillRoot}/${skillName}/SKILL.md`),
   ),

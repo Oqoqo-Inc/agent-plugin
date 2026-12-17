@@ -77,8 +77,9 @@ without scripts. Preserve keyboard focus. Escape untrusted text. Avoid remote
 assets, navigation, form submission, storage, and parent access.
 
 Check values against the source. Check narrow layouts, contrast, long labels
-and important interactions when previewing is available. If Python 3 is
-available, run `python3 scripts/check.py FILE` from this skill's directory
-on HTML or SVG. It checks structure and common external dependencies.
+and important interactions when previewing is available. Before delivery,
+read the file once more: every image, font, and style is embedded, scripts
+attach events with `addEventListener`, nothing uses an `iframe`, and a
+standalone SVG has the SVG namespace and no script.
 Use the host's file delivery mechanism once. If unavailable, give the finding
 and a concise text comparison without local paths.

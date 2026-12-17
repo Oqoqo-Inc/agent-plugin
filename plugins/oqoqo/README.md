@@ -28,6 +28,14 @@ Launching an experiment uses runs from your organization's balance. Your assista
 
 ## Your data
 
-The plugin connects only to `https://mcp.oqoqo.ai/mcp`, and its skills read the public documentation at [docs.oqoqo.ai](https://docs.oqoqo.ai). Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks and files you ask it to create. The connection also includes the plugin's version, so that Oqoqo can tell you when to update.
+The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. The connection also includes the plugin's version, so that Oqoqo can tell you when to update.
+
+Some skills also ask your assistant to use these addresses:
+
+- **[docs.oqoqo.ai](https://docs.oqoqo.ai):** Oqoqo's public documentation.
+- **Your product's own domain:** public files such as `llms.txt`, to find out which tools your product has. When it has none, your assistant looks up the domain name on [integrations.sh](https://integrations.sh), a public catalog that Oqoqo does not run.
+- **A short-lived upload link from Oqoqo:** only when you ask it to upload a file, skill, or package. It can send the file with `curl` or the `oqoqo` command line, or give you a page to upload it yourself.
+
+The package holds no scripts.
 
 [Documentation](https://docs.oqoqo.ai/operate/plugin) · [Privacy policy](https://oqoqo.ai/privacy) · [Terms](https://oqoqo.ai/terms)

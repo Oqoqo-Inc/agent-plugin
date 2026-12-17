@@ -40,9 +40,10 @@ of three ways. Work out which one applies before you create the tool.
    them. Call `get_setup_links` with the `project_id` from `get_project_context`,
    and hand over the link for the page they need.
 
-   Declare it by name only. For a remote MCP server, use `auth: "oauth"` for
-   OAuth or `headerNames` for static headers. For a local MCP server, use
-   `envNames`. On a CLI or SDK, use
+   Declare it by name only. For a remote MCP server, call
+   `detect_mcp_auth_mode` with its URL first. It says whether the server needs
+   `auth: "oauth"`, a key named in `headerNames`, or neither. For a local MCP
+   server, use `envNames`. On a CLI or SDK, use
    `variables: [{name: "THE_NAME", required: true}]`. Do not send a value of any
    kind. A `value` field and a `secret: true` flag are refused, because secure
    values are entered in the web app and nowhere else.

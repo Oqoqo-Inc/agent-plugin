@@ -168,9 +168,10 @@ the thing it points at.
    account the organization connected in the dashboard.
 3. The tools, which are the MCP server, the CLI, the SDK and any skill. Upload
    a local skill the same way with kind `skill`. Declare
-   every credential by name. For a remote MCP server, use `auth: "oauth"` for
-   OAuth or `headerNames` for static headers. For a local MCP server, use
-   `envNames`. On a CLI or SDK, use
+   every credential by name. For a remote MCP server, call
+   `detect_mcp_auth_mode` with its URL first. It says whether the server needs
+   `auth: "oauth"`, a key named in `headerNames`, or neither. For a local MCP
+   server, use `envNames`. On a CLI or SDK, use
    `variables: [{name: "THE_NAME", required: true}]`. Never send a value. Keep
    the version IDs that come back, which start with `mcpver_`, `cliver_`,
    `sdkver_` and `sklver_`.
