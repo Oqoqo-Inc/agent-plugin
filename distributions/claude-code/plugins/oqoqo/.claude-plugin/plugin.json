@@ -1,6 +1,6 @@
 {
   "name": "oqoqo",
-  "version": "1.3.36",
+  "version": "1.3.38",
   "description": "Operate and analyze Oqoqo projects and eval experiments from your agent.",
   "author": {
     "name": "Oqoqo",
@@ -20,6 +20,5 @@
   "documentationUrl": "https://docs.oqoqo.ai/operate/plugin",
   "supportUrl": "https://oqoqo.ai/#faq",
   "privacyPolicyUrl": "https://oqoqo.ai/privacy",
-  "termsOfServiceUrl": "https://oqoqo.ai/terms",
-  "mcpServers": "./.mcp.json"
+  "termsOfServiceUrl": "https://oqoqo.ai/terms"
 }

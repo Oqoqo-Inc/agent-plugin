@@ -1,6 +1,6 @@
 ---
 name: product-eval-results
-description: Launch an Oqoqo eval experiment, follow it to the end, and turn its runs, Evals verdicts, trajectories and frictions into conclusions that hold up. Use when someone asks to launch or rerun an experiment, check on one, compare treatments (toolsets), explain why runs passed or failed, say whether agents used a tool, find frictions, or count anything across runs.
+description: Launch an Oqoqo eval experiment, follow it to the end, and turn its runs, Evals verdicts, trajectories and frictions into conclusions that hold up. Use when someone asks to launch or rerun an Oqoqo experiment, check on one, compare its treatments (toolsets), explain why its runs passed or failed, say whether agents used a tool, find frictions, or count anything across Oqoqo runs. Not for CI or workflow runs outside Oqoqo.
 ---
 
 # Run an eval and read its results
@@ -22,13 +22,13 @@ pick a project for that call only, so two calls can read or launch in
 different projects. Choose the project from its `projects` list. If there is
 more than one and nobody says which, ask which one, say that you will use the
 one it returns as `project`, and keep working. Pass that `projectId` as
-`project_id` on every project-scoped call, and every CLI command passes it as
-`--project-id`.
+`project_id` on every project-scoped call, and pass it as the project option of
+every CLI command.
 
 Keep its `organization.id`. Every write, including a launch, a rerun, a
 schedule change and a new Evals attempt, passes it as
-`expected_organization_id`, and every CLI command passes it as
-`--expected-organization-id`. Another session can sign in again and move the
+`expected_organization_id`, and every CLI command passes it as its expected
+organization option. Another session can sign in again and move the
 shared sign-in to another organization. Then the write fails with
 `organization_scope_changed` and changes nothing, instead of spending runs in
 the wrong organization. Tell the person, and read the context again before you
@@ -260,9 +260,8 @@ regression check. Follow product-eval-setup's development package instructions
 to upload the code and retain its version receipt.
 
 Clone the source experiment with `get_experiment_plan` and
-`version_mode: "experiment"` (CLI: `experiments clone-plan --versions experiment`)
-so the same task versions are
-used. Preserve its agents, environments, rubrics, other tools, and run count.
+`version_mode: "experiment"` (with the CLI, ask the clone plan for the
+experiment's versions) so the same task versions are used. Preserve its agents, environments, rubrics, other tools, and run count.
 Create a treatment containing the returned development version and replace
 only that tool reference (`mcpServerVersionIds`, `cliVersionIds` or `sdkVersionIds`);
 do not rebuild the treatment from scratch or leave its published version in the

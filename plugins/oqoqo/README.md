@@ -18,7 +18,7 @@ The plugin contains the Oqoqo MCP server connection and five skills:
 | `product-eval-tasks`     | Write tasks and fair rubrics.                                |
 | `product-eval-setup`     | Prepare machines, files, and treatments.                     |
 | `product-eval-results`   | Launch an experiment, follow it, and explain its results.    |
-| `visualize-results`      | Show a pattern or comparison as a visual.                    |
+| `visualize-results`      | Show Oqoqo results as a visual.                              |
 
 ## Before you start
 
@@ -34,7 +34,7 @@ Some skills also ask your assistant to use these addresses:
 
 - **[docs.oqoqo.ai](https://docs.oqoqo.ai):** Oqoqo's public documentation.
 - **Your product's own domain:** public files such as `llms.txt`, to find out which tools your product has. When it has none, your assistant looks up the domain name on [integrations.sh](https://integrations.sh), a public catalog that Oqoqo does not run.
-- **A short-lived upload link from Oqoqo:** only when you ask it to upload a file, skill, or package. It can send the file with `curl` or the `oqoqo` command line, or give you a page to upload it yourself.
+- **A short-lived upload link from Oqoqo:** only when you ask it to upload a file, skill, or package. It sends the file there from your computer, or gives you a page to upload it yourself.
 
 The package holds no scripts.
 

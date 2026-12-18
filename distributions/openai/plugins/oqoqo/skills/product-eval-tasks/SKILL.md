@@ -1,6 +1,6 @@
 ---
 name: product-eval-tasks
-description: Turn a product's own documentation into a batch of agent eval tasks with fair rubrics. Use when someone points at a product's docs, README, or skills repo and wants tasks that measure whether an agent can actually use that product. Also use when reviewing or fixing an existing rubric, and before you create or change any task, including one task for a single change such as a pull request.
+description: Turn a product's own documentation into a batch of agent eval tasks with fair rubrics. Use when someone points at a product's docs, README, or skills repo and wants tasks that measure whether an AI agent can actually use that product, when reviewing or fixing an agent eval rubric, and before you create or change any Oqoqo eval task, including one task for a single change such as a pull request. Not for to-do items, tickets, or other kinds of task.
 ---
 
 # Build eval tasks from a product's docs

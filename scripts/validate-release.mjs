@@ -7,6 +7,29 @@ const PUBLIC_REPOSITORY = "https://github.com/Oqoqo-Inc/agent-plugin";
 const PLUGIN_NAME = "oqoqo";
 const MARKETPLACE_NAME = "oqoqo";
 const PRODUCTION_MCP_URL = "https://mcp.oqoqo.ai/mcp";
+const CLAUDE_ROOT = "distributions/claude-code/plugins/oqoqo";
+// Anthropic's directory refuses a plugin whose text has any of these, anywhere
+// in its folder, the README and plugin.json included. Its check matches words,
+// so prose that only mentions one is refused too.
+export const DIRECTORY_REFUSED_TEXT = [
+  [
+    /\b(?:curl|wget|npm|npx|pnpm|yarn|pipx?|pip3|uvx?|brew|apt-get|sudo|chmod)\b/i,
+    "an install, download, or shell command",
+  ],
+  [/```(?:sh|bash|shell|zsh|console)\b/i, "a shell code block"],
+  // Not after "(", so CSS custom properties such as var(--chart-1) pass.
+  [/(?:^|[\s`])--[a-z][a-z-]*/im, "a command-line option"],
+  [/\$\{?[A-Za-z_]/, "a variable"],
+  [
+    /\.mcp\.json|settings(?:\.local)?\.json|\.env\b|credentials\.json|\b(?:CLAUDE|AGENTS)\.md\b/i,
+    "a settings, credentials, or agent file name",
+  ],
+  [
+    /\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|PreCompact|SubagentStop)\b/,
+    "a hook name",
+  ],
+  [/&#?[A-Za-z0-9]+;/, "a character code"],
+];
 export const SKILL_NAMES = [
   "product-eval-authoring",
   "product-eval-results",
@@ -199,6 +222,20 @@ export async function validateRelease(rootPath) {
     portableManifest.version,
   );
   await validateSkills(root);
+
+  for (const path of paths) {
+    const path_ = relative(root, path);
+    if (!path_.startsWith(`${CLAUDE_ROOT}/`) || !isTextPath(path)) continue;
+    const contents = await readFile(path, "utf8");
+    for (const [pattern, label] of DIRECTORY_REFUSED_TEXT) {
+      const match = contents.match(pattern);
+      assert.equal(
+        match,
+        null,
+        `${path_} has ${label} (${match?.[0].trim()}), which Anthropic's directory refuses`,
+      );
+    }
+  }
 
   for (const path of paths) {
     if (!(await lstat(path)).isFile() || !isTextPath(path)) continue;

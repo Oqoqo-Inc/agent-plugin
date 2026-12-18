@@ -1,6 +1,6 @@
 ---
 name: product-eval-authoring
-description: Build a complete eval set in Oqoqo from a product's documentation, including the tasks, the machine, the files, the tools and the treatments (toolsets). Use when someone points at a product and asks for an eval set to be created, or asks what they should evaluate about their product. Covers what to ask them, how to find the product's MCP server, CLI and SDK, and how to write everything into an Oqoqo project.
+description: Build a complete eval set in Oqoqo from a product's documentation, including the tasks, the machine, the files, the tools and the treatments (toolsets). Use when someone points at a product and asks for an Oqoqo eval set to be created, or asks what they should evaluate in Oqoqo about how AI agents use their product. Covers what to ask them, how to find the product's MCP server, CLI and SDK, and how to write everything into an Oqoqo project.
 ---
 
 # Build an eval set in Oqoqo from a product's docs
@@ -41,11 +41,11 @@ pick a project for that call only, so two calls can land in different projects.
 Choose the project from its `projects` list. If there is more than one and
 nobody says which, ask which one, say that you will use the one it returns as
 `project`, and keep working. Pass that `projectId` as `project_id` on every
-project-scoped call, and every CLI command passes it as `--project-id`.
+project-scoped call, and pass it as the project option of every CLI command.
 
 Keep its `organization.id`:
 every write you make passes it as `expected_organization_id`, and every CLI
-command passes it as `--expected-organization-id`. Another session can sign in
+command passes it as its expected organization option. Another session can sign in
 again and move the shared sign-in to another organization. Then the write fails
 with `organization_scope_changed` and changes nothing, instead of landing in
 the wrong organization. Tell the user, and read the context again before you
@@ -60,11 +60,11 @@ what the product is for.
 Ask what kind of tasks they want. There are three kinds, and the kind belongs to
 each task rather than to the whole set.
 
-| Kind | The prompt asks the agent to | It needs | It means |
-|---|---|---|---|
-| Integration code | add the product to an app | a file to start from, and a machine with the runtime on it | safe to run in parallel |
-| Live interaction | do real work in a real account | an account, a key someone enters by hand, and seeded data | give it its own target if it writes |
-| Knowledge | explain how it would handle a situation | nothing | cheapest, and the standard machine will do |
+| Kind             | The prompt asks the agent to            | It needs                                                   | It means                                   |
+| ---------------- | --------------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
+| Integration code | add the product to an app               | a file to start from, and a machine with the runtime on it | safe to run in parallel                    |
+| Live interaction | do real work in a real account          | an account, a key someone enters by hand, and seeded data  | give it its own target if it writes        |
+| Knowledge        | explain how it would handle a situation | nothing                                                    | cheapest, and the standard machine will do |
 
 The kind decides what a task needs. Work out the kind first and what it needs
 second, not the other way round.
@@ -140,9 +140,8 @@ the first write, update the plan and use the new scope.
 ## Write it into Oqoqo
 
 Before calling `author_resource` or `bulk_author_resources`, read
-the exact input schema published with that MCP tool. When using the CLI, run
-`oqoqo schema resources apply` or `oqoqo schema resources bulk-apply` and use
-the returned payload schema. The product docs explain the workflow, but the
+the exact input schema published with that MCP tool. When using the CLI, read
+the payload schema the CLI's schema command returns for applying resources. The product docs explain the workflow, but the
 exact shapes come from these schemas. Do not infer write shapes from catalog
 resources or probe the contract with failed writes.
 
@@ -155,15 +154,15 @@ treatment refers to its tools by version ID, so nothing can be written before
 the thing it points at.
 
 1. The machine, which needs a name and a definition. The definition holds
-   `packages`, `setup`, `services` and `variables`. Put shell lines in `setup`
-   to install what the fixture needs.
+   `packages`, `setup`, `services` and `variables`. Put the commands that
+   install what the fixture needs in `setup`.
 2. The files. Upload a local folder or ZIP; never put archive bytes or base64
-   in a tool argument. With the CLI, run
-   `oqoqo uploads create <path> --kind file`. With MCP, call `create_upload`.
-   If you can run commands, declare the file (name, exact size, and SHA-256),
-   send it with `curl -X PUT` to the returned transfer target, then call
-   `complete_upload`. Otherwise, give the user the returned `uploadUrl` and
-   poll `get_upload` until it completes. A GitHub repository also works
+   in a tool argument. With MCP, call `create_upload`. If you can run
+   commands, declare the file (name, exact size, and SHA-256), follow the
+   `Next` step in the result to send it to the returned transfer target, then
+   call `complete_upload`. Otherwise, give the user the returned `uploadUrl` and
+   poll `get_upload` until it completes. With the Oqoqo CLI, its uploads
+   command does the transfer for you. A GitHub repository also works
    through `author_resource`: any public one, and a private one from a GitHub
    account the organization connected in the dashboard.
 3. The tools, which are the MCP server, the CLI, the SDK and any skill. Upload

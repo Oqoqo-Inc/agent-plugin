@@ -1,9 +1,12 @@
 ---
 name: visualize-results
-description: Use when a visual reveals a pattern, distribution, comparison across groups, or branching process, even without a chart request. Skip single facts, short lists, simple deltas, and text-only replies.
+description: Show Oqoqo results as a visual, such as pass rates, runs, treatments (toolsets), frictions, cost, and changes across experiments, or how a product or tool you evaluate in Oqoqo works. Use when a visual of Oqoqo data reveals a pattern, distribution, comparison across groups, or branching process, even without a chart request. Do not use for data that has nothing to do with Oqoqo. Skip single facts, short lists, simple deltas, and text-only replies.
 ---
 
 # Show the finding
+
+This skill is for Oqoqo results and the products and tools evaluated in
+Oqoqo. Leave other data to the host's own tools and skills.
 
 Lead with one sentence that stands alone. Honor the requested format. When a
 sentence or small table answers the question, stop there. Otherwise show one
@@ -24,8 +27,8 @@ and the next useful step without guessing the cause.
   and mark the change. Leave gaps where observations are missing.
 - "Did every task improve?" Compare matched rows on a common scale. Keep
   denominators and highlight exceptions.
-- "How does this service handle retries?" Draw the paths from the
-  implementation if branches matter. Include the stopping condition.
+- "How does the MCP server we evaluate handle retries?" Draw the paths from
+  the implementation if branches matter. Include the stopping condition.
 - "How many passed?" or "What changed from 70% to 90%?" Answer in text.
 
 Keep the source's metrics and scope. Label sample data, estimates and derived
