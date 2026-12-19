@@ -195,14 +195,15 @@ export async function validateRelease(rootPath) {
     url: PRODUCTION_MCP_URL,
     headers,
   });
-  await validateMcp(
-    resolve(root, "distributions/openai/plugins/oqoqo/.mcp.json"),
-    { type: "http", url: PRODUCTION_MCP_URL },
-  );
-  await validateMcp(
-    resolve(root, "distributions/claude-code/plugins/oqoqo/.mcp.json"),
-    { type: "http", url: PRODUCTION_MCP_URL, headers },
-  );
+  // Anthropic's directory publishes a new version by itself only when this
+  // entry matches the live version's, so the Claude package holds nothing that
+  // changes per release. OpenAI documents only these two fields.
+  for (const client of ["openai", "claude-code"]) {
+    await validateMcp(
+      resolve(root, `distributions/${client}/plugins/oqoqo/.mcp.json`),
+      { type: "http", url: PRODUCTION_MCP_URL },
+    );
+  }
 
   await validateMcp(resolve(root, "plugins/oqoqo/mcp_config.json"), {
     serverUrl: PRODUCTION_MCP_URL,

@@ -2,10 +2,7 @@
   "mcpServers": {
     "oqoqo": {
       "type": "http",
-      "url": "https://mcp.oqoqo.ai/mcp",
-      "headers": {
-        "X-Oqoqo-Plugin": "oqoqo@oqoqo/1.3.40"
-      }
+      "url": "https://mcp.oqoqo.ai/mcp"
     }
   }
 }

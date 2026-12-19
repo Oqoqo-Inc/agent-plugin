@@ -24,11 +24,21 @@ The plugin contains the Oqoqo MCP server connection and five skills:
 
 You need an Oqoqo account. You sign in to it in your browser when you first connect. Agents run on your own model provider keys or subscriptions, which you add in the Oqoqo dashboard. Never paste a key into a conversation.
 
-Launching an experiment uses runs from your organization's balance. Your assistant works with your Oqoqo permissions, so turn on tool approval if you want to review each change first.
+### What the plugin can do in your name
+
+Your assistant works with your Oqoqo permissions. Besides reading results, it can:
+
+- **Spend runs:** launch, re-run, or schedule experiments, add GitHub triggers, and test custom agents. Each uses runs from your organization's balance. It cannot buy runs or change your plan.
+- **Publish:** create, update, or remove a public link to an experiment's results.
+- **Send:** post a test message to a Slack channel, and choose where results post in Slack.
+- **Change access:** connect or disconnect GitHub accounts and Slack workspaces, change agent and model settings, and disconnect model provider connections.
+- **Cancel and delete:** cancel experiments, and permanently delete projects, experiments with their runs, tasks, tools, schedules, triggers, and saved browsers.
+
+Turn on tool approval in your assistant to review each action before it runs.
 
 ## Your data
 
-The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. The connection also includes the plugin's version, so that Oqoqo can tell you when to update.
+The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. Outside Claude and Codex, which update the plugin themselves, the connection also includes the plugin's version, so that Oqoqo can tell you when to update.
 
 Some skills also ask your assistant to use these addresses:
 

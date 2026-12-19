@@ -4,13 +4,13 @@
     "name": "Oqoqo",
     "url": "https://oqoqo.ai"
   },
-  "description": "Official plugins for Oqoqo — the easiest way to build evals and custom benchmarks for real-world agentic tasks.",
+  "description": "Official plugins for Oqoqo, which measures how well AI agents do real work with your product.",
   "plugins": [
     {
       "name": "oqoqo",
       "source": "./distributions/claude-code/plugins/oqoqo",
-      "description": "Operate and analyze Oqoqo projects and eval experiments from your agent.",
-      "version": "1.3.40",
+      "description": "Plan, launch, and analyze Oqoqo experiments from your AI assistant. It can spend runs, publish results, post to Slack, change GitHub and Slack connections, and delete data.",
+      "version": "1.3.41",
       "author": {
         "name": "Oqoqo",
         "url": "https://oqoqo.ai"
