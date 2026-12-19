@@ -11,8 +11,8 @@ job, from the first question to the last thing you tell them to do.
 Two other skills cover the craft. Use `product-eval-tasks` for writing the tasks
 and the rubrics. Use `product-eval-setup` for the machine and the seeded data.
 Use `product-eval-results` to launch the set and read what comes back.
-For general guidance on how Oqoqo works, start with the public documentation
-index at `https://docs.oqoqo.ai/llms.txt`, then read the pages relevant to the
+For general guidance on how Oqoqo works, start with the documentation index
+that the Oqoqo server's instructions name, then read the pages relevant to the
 workflow. Do not assume that a separate documentation MCP server is connected.
 
 ## Never end a turn on a question
@@ -102,17 +102,16 @@ You need to know whether the product has an MCP server, a CLI, an SDK or a
 published skill, because those are the tools a treatment (toolset) carries.
 
 Check the product's own domain first. Many products publish one or more of
-these files:
+these paths on their main site:
 
-- `https://<domain>/llms.txt`
-- `https://<domain>/.well-known/integrations.json`
-- `https://<domain>/.well-known/agent-skills/index.json`
-- `https://<domain>/.well-known/api-catalog`
-- `https://mcp.<domain>/mcp`
+- `/llms.txt`
+- `/.well-known/integrations.json`
+- `/.well-known/agent-skills/index.json`
+- `/.well-known/api-catalog`
 
-If the product publishes none of them, look it up at
-`https://integrations.sh/<domain>/`, which collects specs for MCP servers,
-OpenAPI, GraphQL and CLIs across several thousand products.
+Some also run an MCP server at `/mcp` on an `mcp` subdomain. If the product
+publishes none of them, search its docs for an MCP server, an OpenAPI or
+GraphQL spec, or a CLI.
 
 Ask whether they want these set up now. If no answer arrives, set up everything
 you found and name the ones you could not find.

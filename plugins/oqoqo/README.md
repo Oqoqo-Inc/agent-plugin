@@ -43,7 +43,7 @@ The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant se
 Some skills also ask your assistant to use these addresses:
 
 - **[docs.oqoqo.ai](https://docs.oqoqo.ai):** Oqoqo's public documentation.
-- **Your product's own domain:** public files such as `llms.txt`, to find out which tools your product has. When it has none, your assistant looks up the domain name on [integrations.sh](https://integrations.sh), a public catalog that Oqoqo does not run.
+- **Your product's own domain:** public files such as `llms.txt`, to find out which tools your product has. When it has none, your assistant searches your product's docs.
 - **A short-lived upload link from Oqoqo:** only when you ask it to upload a file, skill, or package. It sends the file there from your computer, or gives you a page to upload it yourself.
 
 The package holds no scripts.

@@ -189,10 +189,11 @@ out of Machines. Its backend can stay hosted. Declare the environment names the
 MCP reads and use the authenticated Web setup for their values. Remote MCP
 headers do not automatically become environment variables.
 
-Read `https://docs.oqoqo.ai/experiments/development-packages` before you package
-anything. It gives the manifest for each kind of tool, and the uploads reference
-it links gives the CLI command, its arguments, and the connection settings for
-an HTTP or SSE server. Copy formats from there, not from memory.
+Read the Development packages page of the Oqoqo docs (in the documentation
+index that the Oqoqo server's instructions name) before you package anything.
+It gives the manifest for each kind of tool, and the uploads reference it links
+gives the CLI command, its arguments, and the connection settings for an HTTP
+or SSE server. Copy formats from there, not from memory.
 
 When you prepare the package:
 

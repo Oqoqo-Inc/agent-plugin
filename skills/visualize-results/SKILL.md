@@ -62,12 +62,7 @@ as the title, so do not repeat it in the `h1`.
    which reads as zero. Skip redundant column headings. Example
    row (replace all data, use `color:var(--chart-3, GrayText)` on reference
    bars to distinguish them):
-
-```html
-<tr><th scope="row">Series</th>
-<td><progress aria-label="Series" value="6" max="8"></progress></td>
-<td><strong>75%</strong></td><td><small>6 of 8</small></td></tr>
-```
+   `<tr><th scope="row">Series</th><td><progress aria-label="Series" value="6" max="8"></progress></td><td><strong>75%</strong></td><td><small>6 of 8</small></td></tr>`
 
 For a different visual use only the custom layout or inline SVG it needs.
 Use `currentColor` for text, `var(--chart-1, Highlight)` for emphasis,

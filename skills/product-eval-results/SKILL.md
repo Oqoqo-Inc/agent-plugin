@@ -9,10 +9,10 @@ An experiment is cheap to misread. Results arrive in stages, a pass rate can
 rest on two runs, and a treatment can look better without the agent ever using
 it. This skill covers the run from launch to a conclusion you can defend.
 
-If a term such as pass rate, lift or trial is unclear, read
-`https://docs.oqoqo.ai/evaluation/results`. For when Evals and Frictions
-results are final, read `https://docs.oqoqo.ai/evaluation/evals#pending-verdicts`
-and `https://docs.oqoqo.ai/evaluation/insights#pending-frictions`.
+If a term such as pass rate, lift or trial is unclear, read the Results page
+of the Oqoqo docs. For when Evals and Frictions results are final, read the
+pending sections of its Evals and Frictions pages. The documentation index that
+the Oqoqo server's instructions name lists every page.
 
 ## Stay in one project and one organization
 

@@ -36,6 +36,10 @@ export const DIRECTORY_REFUSED_TEXT = [
   ],
   [/&#?[A-Za-z0-9]+;/, "a character code"],
 ];
+const DIRECTORY_HELD_TEXT = [
+  [/\b[a-z][a-z0-9+.-]*:\/\/\S*/i, "a web address"],
+  [/```/, "a code block"],
+];
 export const SKILL_NAMES = [
   "product-eval-authoring",
   "product-eval-results",
@@ -246,6 +250,24 @@ export async function validateRelease(rootPath) {
         match,
         null,
         `${path_} has ${label} (${match?.[0].trim()}), which Anthropic's directory refuses`,
+      );
+    }
+    // Once a plugin is live, the directory publishes an update by itself only
+    // when its text holds no web address or code block outside the README, the
+    // server address, and the manifest's link fields.
+    const name = path_.slice(CLAUDE_ROOT.length + 1);
+    if (name === "README.md" || name === ".mcp.json") continue;
+    let text = contents;
+    if (name === ".claude-plugin/plugin.json") {
+      const { homepage, repository, author, ...rest } = JSON.parse(contents);
+      text = JSON.stringify({ ...rest, author: { ...author, url: undefined } });
+    }
+    for (const [pattern, label] of DIRECTORY_HELD_TEXT) {
+      const match = text.match(pattern);
+      assert.equal(
+        match,
+        null,
+        `${path_} has ${label} (${match?.[0].trim()}), which stops Anthropic's directory from publishing an update by itself`,
       );
     }
   }
