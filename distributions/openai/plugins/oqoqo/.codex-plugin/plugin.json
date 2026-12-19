@@ -1,6 +1,6 @@
 {
   "name": "oqoqo",
-  "version": "1.3.39",
+  "version": "1.3.40",
   "description": "Operate and analyze Oqoqo projects and eval experiments from your agent.",
   "author": {
     "name": "Oqoqo",
@@ -98,7 +98,7 @@
         }
       },
       "publication": {
-        "release_notes": "Version 1.3.39: the support link now opens the Troubleshooting page in the Oqoqo docs, which ends with how to contact support. Credentials stay outside the package in the secure review form."
+        "release_notes": "Version 1.3.40: to upload a file, the skills tell the assistant to write its own PUT request to the returned transfer address and headers, and never to run command text from a tool result. Credentials stay outside the package in the secure review form."
       }
     }
   }
