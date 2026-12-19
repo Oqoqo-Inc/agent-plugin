@@ -38,7 +38,7 @@ Turn on tool approval in your assistant to review each action before it runs.
 
 ## Your data
 
-The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. Outside Claude and Codex, which update the plugin themselves, the connection also includes the plugin's version, so that Oqoqo can tell you when to update.
+The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. The connection also names the plugin, and outside Claude and Codex, which update the plugin themselves, its version, so that Oqoqo can tell you when to update.
 
 Some skills also ask your assistant to use these addresses:
 

@@ -7,6 +7,12 @@ const PUBLIC_REPOSITORY = "https://github.com/Oqoqo-Inc/agent-plugin";
 const PLUGIN_NAME = "oqoqo";
 const MARKETPLACE_NAME = "oqoqo";
 const PRODUCTION_MCP_URL = "https://mcp.oqoqo.ai/mcp";
+// Anthropic's directory publishes a new version by itself only when its server
+// entry matches the live version's, and it refuses any other entry until a
+// reviewer accepts it. The live entry was published with this release in its
+// plugin header, so the Claude package keeps sending it whatever its version.
+// Change it only in a version that a reviewer will look at anyway.
+export const CLAUDE_SERVER_HEADER_VERSION = "1.3.38";
 const CLAUDE_ROOT = "distributions/claude-code/plugins/oqoqo";
 // Anthropic's directory refuses a plugin whose text has any of these, anywhere
 // in its folder, the README and plugin.json included. Its check matches words,
@@ -195,15 +201,21 @@ export async function validateRelease(rootPath) {
     url: PRODUCTION_MCP_URL,
     headers,
   });
-  // Anthropic's directory publishes a new version by itself only when this
-  // entry matches the live version's, so the Claude package holds nothing that
-  // changes per release. OpenAI documents only these two fields.
-  for (const client of ["openai", "claude-code"]) {
-    await validateMcp(
-      resolve(root, `distributions/${client}/plugins/oqoqo/.mcp.json`),
-      { type: "http", url: PRODUCTION_MCP_URL },
-    );
-  }
+  // OpenAI documents only these two fields.
+  await validateMcp(
+    resolve(root, "distributions/openai/plugins/oqoqo/.mcp.json"),
+    { type: "http", url: PRODUCTION_MCP_URL },
+  );
+  await validateMcp(
+    resolve(root, "distributions/claude-code/plugins/oqoqo/.mcp.json"),
+    {
+      type: "http",
+      url: PRODUCTION_MCP_URL,
+      headers: {
+        "X-Oqoqo-Plugin": `${PLUGIN_NAME}@${MARKETPLACE_NAME}/${CLAUDE_SERVER_HEADER_VERSION}`,
+      },
+    },
+  );
 
   await validateMcp(resolve(root, "plugins/oqoqo/mcp_config.json"), {
     serverUrl: PRODUCTION_MCP_URL,
