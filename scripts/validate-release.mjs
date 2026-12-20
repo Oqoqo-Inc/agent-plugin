@@ -7,17 +7,28 @@ const PUBLIC_REPOSITORY = "https://github.com/Oqoqo-Inc/agent-plugin";
 const PLUGIN_NAME = "oqoqo";
 const MARKETPLACE_NAME = "oqoqo";
 const PRODUCTION_MCP_URL = "https://mcp.oqoqo.ai/mcp";
-// Anthropic's directory publishes a new version by itself only when its server
-// entry matches the live version's, and it refuses any other entry until a
-// reviewer accepts it. The live entry was published with this release in its
-// plugin header, so the Claude package keeps sending it whatever its version.
-// Change it only in a version that a reviewer will look at anyway.
+// Anthropic's directory publishes the Claude package at this fixed path, and
+// holds each version whose text changed for an appeal, so the path is the
+// directory's copy alone and changes only when someone means to appeal
+// (pnpm sync:directory). Claude Code and the Grok Build terminal app install
+// our marketplace's copy instead, which every release updates.
+export const CLAUDE_DIRECTORY_ROOT = "distributions/claude-code/plugins/oqoqo";
+const CLAUDE_MARKETPLACE_ROOT = "distributions/claude-code/marketplace/oqoqo";
+// A regenerated directory copy names this marketplace in its plugin header,
+// so the server tells it apart from our marketplace's copies.
+export const CLAUDE_DIRECTORY_MARKETPLACE = "claude-directory";
+// The release the live directory copy reports, as oqoqo@oqoqo/<release>: the
+// entry it was published with. While it is live, the server can't tell it
+// from our marketplace's copy of that release, so release-support.json can't
+// raise recommendedFrom or supportedFrom above it. Set it to null once the
+// directory publishes a copy whose header names CLAUDE_DIRECTORY_MARKETPLACE.
 export const CLAUDE_SERVER_HEADER_VERSION = "1.3.38";
-const CLAUDE_ROOT = "distributions/claude-code/plugins/oqoqo";
-// Anthropic's directory refuses a plugin whose text has any of these, anywhere
-// in its folder, the README and plugin.json included. Its check matches words,
-// so prose that only mentions one is refused too.
+// Anthropic's directory holds a plugin version for an appeal when its text has
+// any of these, anywhere in its folder, the README and plugin.json included.
+// Its check matches words, so prose that only mentions one counts too. pnpm
+// sync:directory lists them, for the appeal.
 export const DIRECTORY_REFUSED_TEXT = [
+  [/https?:\/\//, "a web address"],
   [
     /\b(?:curl|wget|npm|npx|pnpm|yarn|pipx?|pip3|uvx?|brew|apt-get|sudo|chmod)\b/i,
     "an install, download, or shell command",
@@ -36,10 +47,6 @@ export const DIRECTORY_REFUSED_TEXT = [
   ],
   [/&#?[A-Za-z0-9]+;/, "a character code"],
 ];
-const DIRECTORY_HELD_TEXT = [
-  [/\b[a-z][a-z0-9+.-]*:\/\/\S*/i, "a web address"],
-  [/```/, "a code block"],
-];
 export const SKILL_NAMES = [
   "product-eval-authoring",
   "product-eval-results",
@@ -55,26 +62,34 @@ const SKILL_FIELDS = new Set([
   "metadata",
   "allowed-tools",
 ]);
+// The packages each release updates carry the same skills. The directory's
+// copy keeps the skills of the version it was made from.
 const SKILL_ROOTS = [
   "skills",
   "plugins/oqoqo/skills",
   "distributions/openai/plugins/oqoqo/skills",
-  "distributions/claude-code/plugins/oqoqo/skills",
+  `${CLAUDE_MARKETPLACE_ROOT}/skills`,
+];
+const CLAUDE_PACKAGE_FILES = [
+  ".claude-plugin/plugin.json",
+  ".mcp.json",
+  "README.md",
+  ".claude-plugin/icon.png",
 ];
 const REQUIRED_FILES = [
   ".agents/plugins/marketplace.json",
   ".claude-plugin/marketplace.json",
   ".cursor-plugin/marketplace.json",
   ".github/plugin/marketplace.json",
-  "distributions/claude-code/plugins/oqoqo/.claude-plugin/plugin.json",
-  "distributions/claude-code/plugins/oqoqo/.mcp.json",
-  "distributions/claude-code/plugins/oqoqo/README.md",
-  "distributions/claude-code/plugins/oqoqo/.claude-plugin/icon.png",
+  ...[CLAUDE_MARKETPLACE_ROOT, CLAUDE_DIRECTORY_ROOT].flatMap((root) =>
+    CLAUDE_PACKAGE_FILES.map((file) => `${root}/${file}`),
+  ),
   "distributions/openai/plugins/oqoqo/.codex-plugin/plugin.json",
   "distributions/openai/plugins/oqoqo/.mcp.json",
   "distributions/openai/plugins/oqoqo/assets/oqoqo-logo.png",
   "LICENSE",
   "plugins/oqoqo/.antigravity-plugin/plugin.json",
+  "plugins/oqoqo/.mcp.json",
   "plugins/oqoqo/README.md",
   "plugins/oqoqo/assets/oqoqo-logo.png",
   "plugins/oqoqo/mcp.json",
@@ -85,6 +100,11 @@ const REQUIRED_FILES = [
   "scripts/validate-release.mjs",
   ...SKILL_NAMES.flatMap((skillName) =>
     SKILL_ROOTS.map((skillRoot) => `${skillRoot}/${skillName}/SKILL.md`),
+  ),
+  // The directory's copy has no scripts: the directory refuses one from an
+  // organization it has not verified.
+  ...SKILL_ROOTS.map(
+    (skillRoot) => `${skillRoot}/visualize-results/scripts/check.py`,
   ),
 ];
 const ALLOWED_TOP_LEVEL = new Set([
@@ -131,8 +151,15 @@ export async function validateRelease(rootPath) {
     );
   }
   const releaseFiles = [];
+  // The directory's copy keeps the skills of the version it was made from, so
+  // a skill added later doesn't have to be in it.
+  const directorySkill = new RegExp(
+    `^${CLAUDE_DIRECTORY_ROOT}/skills/[a-z0-9-]+/SKILL\\.md$`,
+  );
   for (const path of paths) {
-    if ((await lstat(path)).isFile()) releaseFiles.push(relative(root, path));
+    if (!(await lstat(path)).isFile()) continue;
+    const file = relative(root, path);
+    if (!directorySkill.test(file)) releaseFiles.push(file);
   }
   assert.deepEqual(
     releaseFiles.sort(),
@@ -143,6 +170,7 @@ export async function validateRelease(rootPath) {
   await assertOnlyPlugin(root, "plugins");
   await assertOnlyPlugin(root, "distributions/openai/plugins");
   await assertOnlyPlugin(root, "distributions/claude-code/plugins");
+  await assertOnlyPlugin(root, "distributions/claude-code/marketplace");
 
   const portableManifest = await json(
     resolve(root, "plugins/oqoqo/plugin.json"),
@@ -157,16 +185,17 @@ export async function validateRelease(rootPath) {
     resolve(root, "plugins/oqoqo/.antigravity-plugin/plugin.json"),
   );
   const claudeManifest = await json(
-    resolve(
-      root,
-      "distributions/claude-code/plugins/oqoqo/.claude-plugin/plugin.json",
-    ),
+    resolve(root, CLAUDE_MARKETPLACE_ROOT, ".claude-plugin/plugin.json"),
+  );
+  const directoryManifest = await json(
+    resolve(root, CLAUDE_DIRECTORY_ROOT, ".claude-plugin/plugin.json"),
   );
   for (const [label, manifest] of [
     ["portable", portableManifest],
     ["OpenAI", openAiManifest],
     ["Antigravity", antigravityManifest],
     ["Claude", claudeManifest],
+    ["Claude directory", directoryManifest],
   ]) {
     assert.equal(manifest.name, PLUGIN_NAME, `${label} manifest name drifted`);
     assert.equal(
@@ -195,6 +224,10 @@ export async function validateRelease(rootPath) {
     portableManifest.version,
     "Claude version drifted",
   );
+  assert.ok(
+    compareVersions(directoryManifest.version, portableManifest.version) <= 0,
+    "The Claude directory copy is newer than the release",
+  );
 
   // Every package except OpenAI's sends the plugin version header.
   const headers = {
@@ -210,16 +243,31 @@ export async function validateRelease(rootPath) {
     resolve(root, "distributions/openai/plugins/oqoqo/.mcp.json"),
     { type: "http", url: PRODUCTION_MCP_URL },
   );
-  await validateMcp(
-    resolve(root, "distributions/claude-code/plugins/oqoqo/.mcp.json"),
-    {
+  // Copilot and Claude Code read .mcp.json, with type "http".
+  for (const path of ["plugins/oqoqo", CLAUDE_MARKETPLACE_ROOT]) {
+    await validateMcp(resolve(root, path, ".mcp.json"), {
       type: "http",
       url: PRODUCTION_MCP_URL,
-      headers: {
-        "X-Oqoqo-Plugin": `${PLUGIN_NAME}@${MARKETPLACE_NAME}/${CLAUDE_SERVER_HEADER_VERSION}`,
-      },
+      headers,
+    });
+  }
+  // The directory's copy names its own marketplace, or is still the copy
+  // published with CLAUDE_SERVER_HEADER_VERSION.
+  const directoryHeader = (
+    await json(resolve(root, CLAUDE_DIRECTORY_ROOT, ".mcp.json"))
+  ).mcpServers?.[PLUGIN_NAME]?.headers?.["X-Oqoqo-Plugin"];
+  await validateMcp(resolve(root, CLAUDE_DIRECTORY_ROOT, ".mcp.json"), {
+    type: "http",
+    url: PRODUCTION_MCP_URL,
+    headers: {
+      "X-Oqoqo-Plugin":
+        CLAUDE_SERVER_HEADER_VERSION &&
+        directoryHeader ===
+          `${PLUGIN_NAME}@${MARKETPLACE_NAME}/${CLAUDE_SERVER_HEADER_VERSION}`
+          ? directoryHeader
+          : `${PLUGIN_NAME}@${CLAUDE_DIRECTORY_MARKETPLACE}/${directoryManifest.version}`,
     },
-  );
+  });
 
   await validateMcp(resolve(root, "plugins/oqoqo/mcp_config.json"), {
     serverUrl: PRODUCTION_MCP_URL,
@@ -239,38 +287,6 @@ export async function validateRelease(rootPath) {
     portableManifest.version,
   );
   await validateSkills(root);
-
-  for (const path of paths) {
-    const path_ = relative(root, path);
-    if (!path_.startsWith(`${CLAUDE_ROOT}/`) || !isTextPath(path)) continue;
-    const contents = await readFile(path, "utf8");
-    for (const [pattern, label] of DIRECTORY_REFUSED_TEXT) {
-      const match = contents.match(pattern);
-      assert.equal(
-        match,
-        null,
-        `${path_} has ${label} (${match?.[0].trim()}), which Anthropic's directory refuses`,
-      );
-    }
-    // Once a plugin is live, the directory publishes an update by itself only
-    // when its text holds no web address or code block outside the README, the
-    // server address, and the manifest's link fields.
-    const name = path_.slice(CLAUDE_ROOT.length + 1);
-    if (name === "README.md" || name === ".mcp.json") continue;
-    let text = contents;
-    if (name === ".claude-plugin/plugin.json") {
-      const { homepage, repository, author, ...rest } = JSON.parse(contents);
-      text = JSON.stringify({ ...rest, author: { ...author, url: undefined } });
-    }
-    for (const [pattern, label] of DIRECTORY_HELD_TEXT) {
-      const match = text.match(pattern);
-      assert.equal(
-        match,
-        null,
-        `${path_} has ${label} (${match?.[0].trim()}), which stops Anthropic's directory from publishing an update by itself`,
-      );
-    }
-  }
 
   for (const path of paths) {
     if (!(await lstat(path)).isFile() || !isTextPath(path)) continue;
@@ -321,7 +337,7 @@ async function validateClaudeMarketplace(root, version) {
   const [plugin] = marketplace.plugins;
   assert.equal(plugin.name, PLUGIN_NAME);
   assert.equal(plugin.version, version);
-  assert.equal(plugin.source, "./distributions/claude-code/plugins/oqoqo");
+  assert.equal(plugin.source, `./${CLAUDE_MARKETPLACE_ROOT}`);
   assert.equal(plugin.repository, PUBLIC_REPOSITORY);
 }
 
@@ -393,7 +409,7 @@ async function assertOnlyPlugin(root, relativePath) {
 
 function isTextPath(path) {
   return (
-    [".json", ".md", ".mjs", ".yml"].some((extension) =>
+    [".json", ".md", ".mjs", ".py", ".yml"].some((extension) =>
       path.endsWith(extension),
     ) || basename(path) === "LICENSE"
   );
@@ -416,4 +432,10 @@ async function json(path) {
 const invokedPath = process.argv[1] ? resolve(process.argv[1]) : "";
 if (fileURLToPath(import.meta.url) === invokedPath) {
   await validateRelease(process.argv[2] ?? resolve(dirname(invokedPath), ".."));
+}
+
+/** Below, at, or above zero as major.minor.patch `left` is below `right`. */
+function compareVersions(left, right) {
+  const [a, b] = [left, right].map((version) => version.split(".").map(Number));
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }

@@ -9,10 +9,10 @@ An experiment is cheap to misread. Results arrive in stages, a pass rate can
 rest on two runs, and a treatment can look better without the agent ever using
 it. This skill covers the run from launch to a conclusion you can defend.
 
-If a term such as pass rate, lift or trial is unclear, read the Results page
-of the Oqoqo docs. For when Evals and Frictions results are final, read the
-pending sections of its Evals and Frictions pages. The documentation index that
-the Oqoqo server's instructions name lists every page.
+If a term such as pass rate, lift or trial is unclear, read
+`https://docs.oqoqo.ai/evaluation/results`. For when Evals and Frictions
+results are final, read `https://docs.oqoqo.ai/evaluation/evals#pending-verdicts`
+and `https://docs.oqoqo.ai/evaluation/frictions#pending-frictions`.
 
 ## Stay in one project and one organization
 
@@ -22,13 +22,13 @@ pick a project for that call only, so two calls can read or launch in
 different projects. Choose the project from its `projects` list. If there is
 more than one and nobody says which, ask which one, say that you will use the
 one it returns as `project`, and keep working. Pass that `projectId` as
-`project_id` on every project-scoped call, and pass it as the project option of
-every CLI command.
+`project_id` on every project-scoped call, and every CLI command passes it as
+`--project-id`.
 
 Keep its `organization.id`. Every write, including a launch, a rerun, a
 schedule change and a new Evals attempt, passes it as
-`expected_organization_id`, and every CLI command passes it as its expected
-organization option. Another session can sign in again and move the
+`expected_organization_id`, and every CLI command passes it as
+`--expected-organization-id`. Another session can sign in again and move the
 shared sign-in to another organization. Then the write fails with
 `organization_scope_changed` and changes nothing, instead of spending runs in
 the wrong organization. Tell the person, and read the context again before you
@@ -37,8 +37,9 @@ continue.
 ## Launch once, and only once
 
 Every launch spends runs. The count is tasks multiplied by treatments,
-multiplied by agents, multiplied by trials. Say that number before you launch,
-and launch with at least two trials.
+multiplied by agents, multiplied by trials. Say that number before you launch.
+Once one cheap run has proved the machine and a task (`product-eval-setup` and
+`product-eval-tasks`), launch the batch with at least two trials.
 
 Check that every task can pass on at least one of its treatments. A task that
 needs a skill or a tool that none of its treatments carries fails every run,
@@ -139,17 +140,18 @@ that nobody asked you to wait for.
 Start from the question, not from the tool list. Each read below names the
 next one to go to when you need more detail.
 
-| Question                                             | Start with                                                                                               | Go deeper with                                                                                  |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| What did the experiment show?                        | `analyze_results`, mode `summarize_scope`                                                                | `analyze_results`, mode `compare_treatments`, then `list_frictions`                             |
-| Which treatment did better, or why did one do worse? | `analyze_results`, mode `compare_treatments`                                                             | `list_runs` filtered to one treatment, then `list_frictions` with its `treatment_id`            |
-| Did a fix work?                                      | A new experiment from `get_experiment_plan`, with the fixed tool in its treatment                        | `analyze_results`, mode `compare_treatments`, on both experiments                               |
-| Why did this run pass or fail?                       | `get_evals_results` for its verdict and `outcomeExplanation`                                             | `analyze_results`, mode `get_run_evidence`, then `get_run_trajectory` around the steps it cites |
-| Did the agent use the tool?                          | `get_run_profile`, or `treatmentUse` in `list_runs`                                                      | `get_run_trajectory` from the first step that used it                                           |
-| Where do agents get stuck?                           | `list_frictions`, ranked by runs the agent never got past; `fix_in` narrows to where the team can fix it | `get_friction` for one friction, then `list_runs` with its `friction_id`                        |
-| What failed the same way?                            | `analyze_results`, mode `find_failure_patterns` or `find_similar_failures`                               | `analyze_results`, mode `get_run_evidence`, for each run it names                               |
-| How many, how much, or how often?                    | `query_data`, after `inspect_data_model`                                                                 | a narrower filter or another `groupBy`                                                          |
-| What did the agent leave behind?                     | `get_run_output`, part `manifest`                                                                        | the diff or one file                                                                            |
+| Question                                             | Start with                                                                                                                                                                                                                                                                          | Go deeper with                                                                                                               |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| What did the experiment show?                        | `analyze_results`, mode `summarize_scope`                                                                                                                                                                                                                                           | `analyze_results`, mode `compare_treatments`, then `list_frictions`                                                          |
+| Which treatment did better, or why did one do worse? | `analyze_results`, mode `compare_treatments`                                                                                                                                                                                                                                        | `list_runs` filtered to one treatment, then `list_frictions` with its `treatment_id`                                         |
+| Did a fix work?                                      | `rerun_experiment` on the experiment that showed the problem, with `version_mode: "experiment"` so the tasks stay the same. Its treatments use each tool's latest version, unless one keeps an older one: make it follow with `manage_resource`, action `update_members_to_current` | `get_experiment_changes` on the re-run: it compares it with the earlier experiment and splits the pass rate change by source |
+| Why did this run pass or fail?                       | `get_evals_results` for its verdict and `outcomeExplanation`                                                                                                                                                                                                                        | `analyze_results`, mode `get_run_evidence`, then `get_run_trajectory` around the steps it cites                              |
+| What did each run answer, and how was it graded?     | `list_runs` with `include` answer and criteria, a page at a time, never a read for each run                                                                                                                                                                                         | `get_run_output`, part `final_message`, for an answer with `answerTruncated`                                                 |
+| Did the agent use the tool?                          | `get_run_profile`, or `treatmentUse` in `list_runs`                                                                                                                                                                                                                                 | `get_run_trajectory` from the first step that used it                                                                        |
+| Where do agents get stuck?                           | `list_frictions`, ranked by runs the agent never got past; `fix_in` narrows to where the team can fix it                                                                                                                                                                            | `get_friction` for one friction, then `list_runs` with its `friction_id`                                                     |
+| What failed the same way?                            | `analyze_results`, mode `find_failure_patterns` or `find_similar_failures`                                                                                                                                                                                                          | `analyze_results`, mode `get_run_evidence`, for each run it names                                                            |
+| How many, how much, or how often?                    | `query_data`, after `inspect_data_model`                                                                                                                                                                                                                                            | a narrower filter or another `groupBy`                                                                                       |
+| What did the agent leave behind?                     | `get_run_output`, part `manifest`                                                                                                                                                                                                                                                   | the diff or one file                                                                                                         |
 
 Answer what an experiment showed from the pass rates against the baseline.
 Each treatment's pass rate on the same tasks, next to the baseline's, is the
@@ -260,8 +262,9 @@ regression check. Follow product-eval-setup's development package instructions
 to upload the code and retain its version receipt.
 
 Clone the source experiment with `get_experiment_plan` and
-`version_mode: "experiment"` (with the CLI, ask the clone plan for the
-experiment's versions) so the same task versions are used. Preserve its agents, environments, rubrics, other tools, and run count.
+`version_mode: "experiment"` (CLI: `experiments clone-plan --versions experiment`)
+so the same task versions are
+used. Preserve its agents, environments, rubrics, other tools, and run count.
 Create a treatment containing the returned development version and replace
 only that tool reference (`mcpServerVersionIds`, `cliVersionIds` or `sdkVersionIds`);
 do not rebuild the treatment from scratch or leave its published version in the
@@ -270,7 +273,8 @@ that treatment, preflight, state the run count, then launch within the user's
 authorization. Keep the source experiment and development version IDs in the
 handoff.
 
-Follow the new experiment through runs, Evals, and Frictions. Compare the new
-results with the source, cite the new evidence, and report remaining frictions.
+Follow the new experiment through runs, Evals, and Frictions. Compare it with
+the source with `get_experiment_changes` and `baseline_experiment_id` set to the
+source, cite the new evidence, and report remaining frictions.
 Repeat with the next development revision when authorized. Uploading alone is
 not evidence that the fix works, and this workflow does not publish the package.

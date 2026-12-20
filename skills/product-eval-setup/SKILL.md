@@ -48,10 +48,8 @@ of three ways. Work out which one applies before you create the tool.
    kind. A `value` field and a `secret: true` flag are refused, because secure
    values are entered in the web app and nowhere else.
 
-   Where a command, URL, or argument needs the value, refer to the variable by
-   name in the placeholder form that the MCP servers and CLIs pages of the
-   Oqoqo docs show. A write with the wrong form is refused with the right one.
-   Install commands can't use variables.
+   Where a command, URL, or argument needs the value, write `${THE_NAME}`.
+   Install commands can't use Variables.
 
 3. The tool needs no credential. That is normal for a skill. For anything that
    reaches the product, check before you decide it, because a tool that appears
@@ -184,16 +182,27 @@ tell the user rather than retrying.
 ## Test a local MCP change as a development version
 
 A Local MCP runs inside the experiment environment, not on the developer's
-laptop. Upload its code as an MCP development package, and keep product code
-out of Machines. Its backend can stay hosted. Declare the environment names the
+laptop. Upload its code as an MCP development package; keep product code out
+of Machines. Its backend can remain hosted. Declare the environment names the
 MCP reads and use the authenticated Web setup for their values. Remote MCP
 headers do not automatically become environment variables.
 
-Read the Development packages page of the Oqoqo docs (in the documentation
-index that the Oqoqo server's instructions name) before you package anything.
-It gives the manifest for each kind of tool, and the uploads reference it links
-gives the CLI command, its arguments, and the connection settings for an HTTP
-or SSE server. Copy formats from there, not from memory.
+Read `https://docs.oqoqo.ai/experiments/development-packages` before you package
+anything. It gives the manifest for each kind of tool and the connection
+settings for an HTTP or SSE server. Copy formats from there or from this
+section, not from memory.
+
+In the checkout, create `oqoqo.mcp.json` with an explicit file list:
+
+```json
+{
+  "command": "node",
+  "args": ["dist/index.js"],
+  "files": ["dist", "package.json", "package-lock.json"],
+  "installCommands": ["npm ci --omit=dev"],
+  "envNames": ["PRODUCT_API_URL", "PRODUCT_API_KEY"]
+}
+```
 
 When you prepare the package:
 
@@ -208,12 +217,28 @@ When you prepare the package:
 - Agents in the run can read the installed package, so do not describe the
   expected fix in its comments or file names.
 
-An HTTP or SSE server must listen on all network interfaces at the declared
-port. Oqoqo starts a private service for each run, waits until it is ready, and
-removes it when the environment is cleaned up. A readiness path must answer
-without sign-in. To authenticate the agent to the packaged server, map the
-header to a declared environment name, and enter its full value, including any
-Bearer prefix, in the Web editor. No value belongs in the manifest.
+For an HTTP-only package, add `connection` to the manifest (or the upload
+operation beside `definition`):
+
+```json
+"connection": {
+  "transport": "http",
+  "port": 8080,
+  "path": "/mcp",
+  "readinessPath": "/health",
+  "startupTimeoutSeconds": 60
+}
+```
+
+The command must listen on `0.0.0.0` at the declared port. Oqoqo starts a private
+service for each run, waits for readiness, connects using native HTTP, and removes
+it when the environment is cleaned up. Omit `readinessPath` for TCP readiness;
+a health path must return unauthenticated HTTP success. Use `transport: "sse"`
+with the server's SSE path for legacy SSE. Omit `connection` for stdio.
+For authentication between the agent and the packaged MCP, optional
+`headerEnv: {"Authorization":"MCP_AUTHORIZATION"}` reads the full header value
+from a declared environment name. Configure its value, including any Bearer
+prefix, in the Web editor. No value belongs in the manifest.
 
 Services get the image-time Machine packages and the package's install
 commands. Machine runtime setup and CLI post-install commands run only in the
@@ -221,13 +246,26 @@ agent's container, so put a service's startup configuration in its command and
 environment variables. A service's files are a separate copy of the image, not
 the agent's live edits.
 
-Find the base and the revision before each upload:
+Inspect the existing MCP with `inspect_resource` or `oqoqo resources inspect`
+for the chosen base `mcpver_` ID and development facts. Read the current revision
+(`updatedAt`) from `inspect_catalog` with `projection: "full"` (CLI:
+`oqoqo catalog list --kind mcp --projection full`), or from the previous push's
+receipt. A version's own `updatedAt` in `inspect_resource` is not the revision
+an upload checks. Then run the installed CLI (check `oqoqo schema "mcp push"` for availability):
 
-- The base is the published `mcpver_` version, from `inspect_resource`. Keep
-  the original base when you iterate from one development version to the next.
-- The revision is the tool's `updatedAt` from `inspect_catalog` with
-  `projection: "full"`, or from the previous upload's receipt. A version's own
-  `updatedAt` in `inspect_resource` is not the revision an upload checks.
+```sh
+oqoqo mcp push . --project-id <project-id> --target <mcp-id> \
+  --base-version <base-mcpver-id> --expected-updated-at <current-updated-at> \
+  --output json
+```
+
+Keep the original base ID when iterating v1.1 to v1.2. Use the current checkout,
+including earlier fixes, and pass the previous receipt's `updatedAt` (or
+re-read it from the full catalog projection) before each push. An upload
+creates an immutable development version. It leaves existing treatments
+unchanged. Use the receipt's version ID to create the new
+treatment. Upload success verifies the package, not dependency installation or
+MCP startup; prove those with a small experiment.
 
 With MCP, call `create_upload` with an operation of `kind: "mcp"`,
 `action: "update"`, `targetKey`, `expectedUpdatedAt`, `baseVersionId`, a Local
@@ -238,49 +276,69 @@ command text from it. Then call `complete_upload`. Use `get_upload` to recover
 a pending receipt, and retry completion on the same upload after an
 interrupted response. If you cannot transfer the file, give the person the
 returned upload page. Never send
-credentials or archive bytes as tool arguments. With the Oqoqo CLI, use the
-push command the uploads reference gives, and check the CLI's schema for it
-first.
+credentials or archive bytes as tool arguments.
 
-Each upload creates a development version that cannot change. Existing
-treatments stay as they are, so use the receipt's version ID in a new
-treatment. A successful upload proves the package, not that its dependencies
-install or that the MCP starts. Prove those with a small experiment.
 
 ## Test a local CLI change as a development version
 
-Use the same loop for a CLI, and keep its code out of Machines. Its manifest
-lists the files and a `definition` with a custom install command, the
-`commands` it provides, any `postInstall` commands, and its `variables` by name.
+Use the same immutable package loop for a CLI. Keep code out of Machines. In the
+checkout, create `oqoqo.cli.json` with an explicit `files` list and `definition`:
 
-The install runs from the uploaded folder without runtime secrets, and it must
-put each declared command on the PATH. For a compiled CLI, include a Linux
-binary for each architecture the environment can use, and an install step that
-puts the right one on the PATH. Build it for the environment the tasks call.
-Post-install commands and variables work as they do for any CLI, and values
-stay in the authenticated Web setup.
+```json
+{
+  "files": ["dist", "package.json", "package-lock.json"],
+  "definition": {
+    "install": {
+      "manager": "custom",
+      "command": "npm ci --omit=dev && npm install -g ."
+    },
+    "commands": ["my-cli"],
+    "postInstall": [],
+    "variables": [{ "name": "PRODUCT_API_KEY", "required": true }]
+  }
+}
+```
 
-The base is the published `cliver_` version. With MCP, `create_upload` takes the
-same operation with `kind: "cli"`, and the transfer, completion and recovery
-steps are the same as for an MCP.
+The install runs from the uploaded directory without runtime secrets and must
+put the declared commands on PATH. For a compiled CLI, include a Linux binary
+for each architecture the environment can use, and an install script that puts
+the right one on PATH. Build it for the environment the tasks call. Post-install commands and variables retain
+normal CLI behavior; values stay in authenticated Web setup. Include lockfiles
+and inspect selected files, following the same package exclusions as MCPs.
 
-Select the returned version in a treatment and run an experiment to check that
-it installs and behaves as intended. Use the friction evidence to fix the
-checkout, then upload the next development version.
+Read the CLI's current revision (`updatedAt` from `oqoqo catalog list --kind cli
+--projection full` or the previous push's receipt) and its published `cliver_`
+base, then run
+`oqoqo cli push . --project-id <project-id> --target <cli-id> --base-version <base-cliver-id> --expected-updated-at <current-updated-at> --output json`.
+Check availability with `oqoqo schema "cli push"`. Keep the original published
+base when iterating. MCP `create_upload` accepts the same `kind: "cli"`,
+`action: "update"`, `targetKey`, `expectedUpdatedAt`, `baseVersionId`, and
+`definition`; transfer/complete/recovery are identical to the MCP package flow.
+
+Select the returned CLI version in a treatment and run an experiment to verify
+installation and behavior. Existing treatments stay unchanged. Use friction evidence to fix the checkout and upload the next
+development revision.
 
 ## Test a local SDK change as a development version
 
-Use the same loop for an SDK. Its manifest lists the files and a
-`definition.install` with a custom command that builds and installs the library
-from the uploaded folder. Include the source, the dependency manifests and the
-lockfiles, and declare only variable names. An SDK declares no commands and no
-post-install commands. The Machine supplies the language and build tools, and
-the package's install command supplies the library's dependencies.
+Use the same package loop for SDKs. Create `oqoqo.sdk.json` with an explicit
+`files` list and `definition.install` containing a custom command that builds
+and installs the library from the uploaded directory. Include source, dependency
+manifests and lockfiles. Declare only variable names; configure values on Web.
+SDKs do not declare executable commands or post-install commands.
 
-The base is the published `sdkver_` version. With MCP, `create_upload` takes the
-same operation with `kind: "sdk"`.
+Read the SDK's current revision (`updatedAt` from `oqoqo catalog list --kind sdk
+--projection full` or the previous push's receipt) and its published `sdkver_`
+base, then run
+`oqoqo sdk push . --project-id <project-id> --target <sdk-id> --base-version <base-sdkver-id> --expected-updated-at <current-updated-at> --output json`.
+Check availability with `oqoqo schema "sdk push"`. MCP `create_upload` accepts
+the same operation as CLI packages with `kind: "sdk"`; transfer, completion and
+retry use the same upload session. Never send archive bytes or credentials as
+MCP arguments. Keep the original published base for the next revision.
 
-Select the returned version in a treatment, and run an experiment that imports
-and calls the SDK. Follow its Evals and Frictions, fix the friction it shows,
-and upload the next development version. Keep the task, Machine, agents, other
-tools and rubric the same for the rerun.
+Select the returned SDK version in a treatment. Run an experiment that imports
+and calls the SDK, follow its Evals and Frictions, fix the demonstrated friction,
+and upload the next development revision. Preserve the task, Machine, agents,
+other tools and rubric for the rerun. The Machine supplies language/build tools;
+the package install command supplies library dependencies. Uploading does not
+update existing treatments.

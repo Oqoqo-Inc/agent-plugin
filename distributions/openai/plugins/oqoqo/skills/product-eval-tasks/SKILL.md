@@ -291,6 +291,6 @@ and attach it. Refer to the file in the prompt by its path.
 
 ## Before you hand it over
 
-Run one task on one agent first. Read the trajectory, not just the verdict. You
+Run one task on one agent, with one trial, first. Read the trajectory, not just the verdict. You
 are looking for a run that failed for a reason you did not intend, which is the
 cheapest signal that a task or a rubric needs work.

@@ -38,14 +38,15 @@ Turn on tool approval in your assistant to review each action before it runs.
 
 ## Your data
 
-The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. The connection also names the plugin, and outside Claude and Codex, which update the plugin themselves, its version, so that Oqoqo can tell you when to update.
+The plugin connects to one server, `https://mcp.oqoqo.ai/mcp`. Your assistant sends Oqoqo the inputs of the tools it calls, such as the tasks you ask it to create. The connection also names the plugin and its version, so that Oqoqo can tell you when to update. The Codex package sends neither, because Codex updates the plugin itself.
 
 Some skills also ask your assistant to use these addresses:
 
 - **[docs.oqoqo.ai](https://docs.oqoqo.ai):** Oqoqo's public documentation.
-- **Your product's own domain:** public files such as `llms.txt`, to find out which tools your product has. When it has none, your assistant searches your product's docs.
+- **Your product's own domain:** public files such as `llms.txt`, to find out which tools your product has.
+- **[integrations.sh](https://integrations.sh):** a public catalog of product integrations, when your product's own domain lists none. When neither has them, your assistant searches your product's docs.
 - **A short-lived upload link from Oqoqo:** only when you ask it to upload a file, skill, or package. It sends the file there from your computer, or gives you a page to upload it yourself.
 
-The package holds no scripts.
+The package holds one script, `visualize-results/scripts/check.py`. Your assistant runs it on your computer, only on a chart file it made, to check that the file is self-contained. It never runs the file.
 
 [Documentation](https://docs.oqoqo.ai/operate/plugin) · [Privacy policy](https://oqoqo.ai/privacy) · [Terms](https://oqoqo.ai/terms)
