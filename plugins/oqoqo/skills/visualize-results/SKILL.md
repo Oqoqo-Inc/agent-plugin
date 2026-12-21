@@ -58,7 +58,7 @@ as the title, so do not repeat it in the `h1`.
    Keep labels, bars, primary values and counts in separate columns. Use
    labeled `progress` on a common zero-based scale for bars. Let the labels
    and units speak for themselves. For a row with no data, leave the bar cell
-   empty and say why in the value cell ("Not graded"), never an empty bar,
+   empty and say why in the value cell ("Not scored"), never an empty bar,
    which reads as zero. Skip redundant column headings. Example
    row (replace all data, use `color:var(--chart-3, GrayText)` on reference
    bars to distinguish them):
