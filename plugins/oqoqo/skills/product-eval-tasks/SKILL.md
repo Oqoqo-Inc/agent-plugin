@@ -233,16 +233,25 @@ criterion that passes whichever conclusion the answer reaches.
 ## Write it in the form the runner accepts
 
 An eval only exists if the platform can run it. A task is instructions plus a
-list of criteria, and nothing else. Design within that.
+list of criteria, with an optional test script. Design within that.
 
 Each task is a prompt written in plain language, and a short list of criteria
-also written in plain language. There is no separate grading program, so do not
-design one.
+also written in plain language. By default a model judges each one.
 
-A judge decides each criterion by reading what the run did and what it left
-behind. So every criterion has to be answerable from the transcript and the
-files in the workspace at the end. A criterion that depends on a test suite
-someone runs afterwards, on a held-out answer key, or on measuring latency
+When a fact can be read from the files or services on the machine, such as a
+file that must exist or an endpoint that must answer, a test script can decide
+it instead of the judge. The task gets a `test.sh` that writes scores by name to
+`reward.json`, and a criterion names the score it uses. This needs Advanced mode
+on the organization's plan. Use it for facts only, and leave quality to the
+judge. Then try the script before any launch, with the `try_test_script` tool or
+`oqoqo tasks try-script`: it runs the script with no agent, before any work and
+again after a reference solution, and uses no runs. A check that is met before
+any work would pass an agent that did nothing.
+
+A judge decides each other criterion by reading what the run did and what it
+left behind. So every judged criterion has to be answerable from the transcript
+and the files in the workspace at the end. A judged criterion that depends on a
+test suite someone runs afterwards, on a held-out answer key, or on measuring latency
 across hundreds of queries, cannot be decided and will fail for the wrong
 reason.
 

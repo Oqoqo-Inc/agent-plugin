@@ -10,7 +10,7 @@
       "name": "oqoqo",
       "source": "./distributions/claude-code/marketplace/oqoqo",
       "description": "Plan, launch, and analyze Oqoqo experiments from your AI assistant. It can spend runs, publish results, post to Slack, change GitHub and Slack connections, and delete data.",
-      "version": "1.3.45",
+      "version": "1.3.47",
       "author": {
         "name": "Oqoqo",
         "url": "https://oqoqo.ai"

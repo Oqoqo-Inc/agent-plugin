@@ -242,7 +242,10 @@ and no new runs are needed.
 
 A blocked run (`infra_blocked`) says nothing about the agent: the machine, the
 model provider, or a setup step stopped it, or the agent did no work.
-`blockedReason` gives the cause. For a custom agent, `agentError` says where it
+`blockedReason` gives the cause. When the cause is fixed, such as a provider
+out of credits, `rerun_runs` runs the blocked runs again in the same
+experiment: preview with `get_experiment_plan` and `view: "blocked_runs"`, and
+ask the person first, because it spends runs. For a custom agent, `agentError` says where it
 stopped. A run with `stoppedEarly` still counts: the agent ended early itself,
 for example at its time limit, and Evals grade what it did.
 
