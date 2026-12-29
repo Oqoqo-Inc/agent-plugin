@@ -22,7 +22,7 @@ claude plugin marketplace add Oqoqo-Inc/agent-plugin \
 claude plugin install oqoqo@oqoqo --scope user
 ```
 
-## Grok Build / Cursor
+## Grok Build (formerly Cursor)
 
 ```bash
 grok plugin marketplace add Oqoqo-Inc/agent-plugin
