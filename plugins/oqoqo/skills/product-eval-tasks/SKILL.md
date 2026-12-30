@@ -248,6 +248,11 @@ judge. Then try the script before any launch, with the `try_test_script` tool or
 again after a reference solution, and uses no runs. A check that is met before
 any work would pass an agent that did nothing.
 
+A key or a setting that only the script needs goes in the task's
+`scriptVariables`, by name and without a value: the reference solution gets it
+too, and the agent never does. A person sets each value at the returned setup
+link. The script also gets the machine's own variables, but so does the agent.
+
 A judge decides each other criterion by reading what the run did and what it
 left behind. So every judged criterion has to be answerable from the transcript
 and the files in the workspace at the end. A judged criterion that depends on a
