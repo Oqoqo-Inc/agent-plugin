@@ -149,11 +149,17 @@ confusion instead of skill.
 
 ## Prove the environment once
 
-The first run of a new machine is the one that finds the setup errors. Spend one
-cheap run on a task that only reports what it can see, e.g., which capabilities
-are present and where they were found. It costs a single run and tells you
-whether the tools actually reached the agent, which is otherwise invisible
-until a whole matrix comes back wrong.
+Try each new or changed machine, CLI, and SDK before a launch, with the
+`try_resource` tool or `oqoqo resources try`. It sets up the machine, or installs
+the tool on one, with no agent, and uses no runs. When something fails, `finding`
+has the output and the setting to fix. `refresh_mcp_server_tools`, or `oqoqo mcp
+tools refresh`, does the same for a local MCP server and lists its tools.
+
+That shows the setup works, not that an agent sees the tools. Spend one cheap
+run on a task that only reports what it can see, e.g., which capabilities are
+present and where they were found. It tells you whether the tools actually
+reached the agent, which is otherwise invisible until a whole matrix comes back
+wrong.
 
 ## Decide what a development version can test
 
