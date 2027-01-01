@@ -78,10 +78,32 @@ product account is shared, so writes collide.
 Prefer tasks that only read from the shared account. Many runs reading the same
 data is safe.
 
-When a task has to write, give it a target that nothing else reads, e.g., a
-sandbox project created for this purpose. This is worth doing even if you think
-no task writes, because agents send test traffic while verifying, and that
-traffic has to land somewhere harmless.
+When a task has to write, give each run its own target. A task can carry a setup
+script, which runs on the machine before the agent starts, and a cleanup script,
+which runs when the run ends, whatever its result. The agent sees neither:
+
+```bash
+# setupScript: make one index for this run, and pass its name on
+set -e
+index="source-$RANDOM$RANDOM"
+echo "SOURCE_INDEX=$index" >> "$OQOQO_ENV"
+curl -fsS -X PUT "$ACME_URL/indexes/$index" -H "Authorization: Bearer $ACME_ADMIN_KEY"
+
+# cleanupScript: remove what setup made
+curl -fsS -X DELETE "$ACME_URL/indexes/$SOURCE_INDEX" -H "Authorization: Bearer $ACME_ADMIN_KEY"
+```
+
+Each `NAME=value` line in `$OQOQO_ENV` becomes a variable of the agent and the
+task's other scripts, so name it in the instructions: "Use the index in
+`$SOURCE_INDEX`." Save it before the step that can fail, as here, so that
+cleanup can find what setup made. Put the admin key in the task's `scriptVariables`, and
+the agent never gets it. Setup has 10 minutes and cleanup has 2. Then try both
+with `try_resource` or `oqoqo resources try` and the task's ID.
+
+When a script cannot make a target, use one that nothing else reads, e.g., a
+sandbox project created for this purpose. Do this even if you think no task
+writes, because agents send test traffic while verifying, and that traffic has
+to land somewhere harmless.
 
 Solve this in the design rather than in the prompt. Telling agents not to
 interfere with each other does not work and adds instructions that shape their
@@ -107,8 +129,8 @@ default filters, and the numbers you sent are not always the numbers that
 appear.
 
 Seeded data that sits inside a time window decays as the window slides. Either
-ask about a wider window, or re-seed immediately before each launch and make
-that a fixed step rather than something you remember.
+ask about a wider window, or send the data in the task's setup script, so every
+run gets it fresh.
 
 ## Make the fixture as real as the task needs
 
@@ -149,9 +171,10 @@ confusion instead of skill.
 
 ## Prove the environment once
 
-Try each new or changed machine, CLI, and SDK before a launch, with the
-`try_resource` tool or `oqoqo resources try`. It sets up the machine, or installs
-the tool on one, with no agent, and uses no runs. When something fails, `finding`
+Try each new or changed machine, CLI, SDK, and task with a setup or cleanup
+script before a launch, with the `try_resource` tool or `oqoqo resources try`. It
+sets up the machine, installs the tool on one, or runs the task's scripts, with
+no agent, and uses no runs. When something fails, `finding`
 has the output and the setting to fix. `refresh_mcp_server_tools`, or `oqoqo mcp
 tools refresh`, does the same for a local MCP server and lists its tools.
 

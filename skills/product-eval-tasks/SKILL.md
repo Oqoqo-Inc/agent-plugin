@@ -253,6 +253,9 @@ A key or a setting that only the script needs goes in the task's
 too, and the agent never does. A person sets each value at the returned setup
 link. The script also gets the machine's own variables, but so does the agent.
 
+When each run needs its own data in a live service, the task also takes a setup
+script and a cleanup script. The `product-eval-setup` skill shows how.
+
 A judge decides each other criterion by reading what the run did and what it
 left behind. So every judged criterion has to be answerable from the transcript
 and the files in the workspace at the end. A judged criterion that depends on a
